@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Copilot Studio Fundamentals — Presentation</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme = param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f0f2f5;
+  --cp-bg-elevated: #f8f9fb;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f6f8;
+  --cp-border: #e4e7ec;
+  --cp-border-strong: #c8cdd5;
+  --cp-text: #111827;
+  --cp-text-muted: #4b5563;
+  --cp-text-soft: #6b7280;
+  --cp-accent: #0078D4;
+  --cp-accent-hover: #106EBE;
+  --cp-accent-soft: rgba(0, 120, 212, 0.07);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #107C10;
+  --cp-danger: #D13438;
+  --cp-warning: #FFB900;
+  --cp-gradient-start: #0078D4;
+  --cp-gradient-end: #004E8C;
+  --cp-card-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.04);
+  --cp-slide-bg: linear-gradient(160deg, #f8f9fb 0%, #edf0f5 100%);
+  --cp-title-bg: linear-gradient(145deg, #0a1628 0%, #142744 50%, #1a3a5c 100%);
+  --cp-accent-glow: rgba(0, 120, 212, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #0f1117;
+  --cp-bg-elevated: #1a1d27;
+  --cp-surface: #1f2330;
+  --cp-surface-soft: #262a38;
+  --cp-border: #2e3344;
+  --cp-border-strong: #3d4456;
+  --cp-text: #f1f3f5;
+  --cp-text-muted: #9ca3af;
+  --cp-text-soft: #7c8594;
+  --cp-accent: #5bafff;
+  --cp-accent-hover: #7dc2ff;
+  --cp-accent-soft: rgba(91, 175, 255, 0.1);
+  --cp-accent-fg: #0f1117;
+  --cp-success: #6CCB5F;
+  --cp-danger: #F87171;
+  --cp-warning: #FCD34D;
+  --cp-gradient-start: #5bafff;
+  --cp-gradient-end: #0078D4;
+  --cp-card-shadow: 0 1px 3px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.15);
+  --cp-slide-bg: linear-gradient(160deg, #0f1117 0%, #151a26 100%);
+  --cp-title-bg: linear-gradient(145deg, #0a0e18 0%, #111827 50%, #1a2540 100%);
+  --cp-accent-glow: rgba(91, 175, 255, 0.1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  line-height: 1.5;
+}
+
+/* Slide Container */
+.deck { position: relative; width: 100%; height: 100%; }
+.slide {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 60px 100px;
+  background: var(--cp-slide-bg);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.slide.active { opacity: 1; pointer-events: auto; }
+.slide__content { max-width: 960px; width: 100%; text-align: left; }
+
+/* Accent stripe on left edge */
+.slide::before {
+  content: "";
+  position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+  background: linear-gradient(180deg, var(--cp-accent) 0%, transparent 70%);
+  opacity: 0.5;
+}
+
+/* Typography */
+.slide h1 { font-size: 52px; font-weight: 700; line-height: 1.08; margin-bottom: 16px; letter-spacing: -0.5px; }
+.slide h2 { font-size: 36px; font-weight: 700; line-height: 1.15; margin-bottom: 16px; color: var(--cp-text); letter-spacing: -0.3px; }
+.slide h3 { font-size: 21px; font-weight: 600; margin-bottom: 10px; color: var(--cp-text); }
+.slide p { font-size: 18px; line-height: 1.6; color: var(--cp-text-muted); margin-bottom: 14px; }
+.slide ul, .slide ol { font-size: 17px; line-height: 1.7; color: var(--cp-text); padding-left: 24px; margin-bottom: 14px; }
+.slide li { margin-bottom: 8px; }
+.slide li strong { color: var(--cp-accent); font-weight: 600; }
+.slide code { background: var(--cp-surface-soft); padding: 2px 7px; border-radius: 3px; font-family: Consolas, monospace; font-size: 0.88em; border: 1px solid var(--cp-border); }
+.slide .subtitle { font-size: 20px; color: var(--cp-text-soft); font-weight: 400; letter-spacing: 0.2px; }
+
+/* Title Slide — dark, bold, cinematic */
+.slide--title { text-align: center; background: var(--cp-title-bg); }
+.slide--title::before { opacity: 0; }
+.slide--title .slide__content { text-align: center; }
+.slide--title h1 { font-size: 54px; color: #fff; -webkit-text-fill-color: #fff; background: none; -webkit-background-clip: unset; background-clip: unset; }
+.slide--title .subtitle { color: rgba(255,255,255,0.55); }
+.slide--title .logo { margin-bottom: 40px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.slide--title .logo span { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.45); letter-spacing: 1.5px; text-transform: uppercase; }
+
+/* Section Header Slides */
+.slide--section { text-align: center; }
+.slide--section::before { opacity: 0; }
+.slide--section .slide__content { text-align: center; }
+.slide--section h2 { font-size: 40px; margin-bottom: 10px; }
+
+/* Cards Grid */
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 18px; }
+.card {
+  padding: 20px 22px; background: var(--cp-surface);
+  border: 1px solid var(--cp-border); border-radius: 8px;
+  box-shadow: var(--cp-card-shadow); text-align: left;
+  position: relative; overflow: hidden;
+}
+.card::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--cp-accent); opacity: 0; transition: opacity 0.2s; }
+.card:hover::after { opacity: 1; }
+.card__icon { font-size: 22px; margin-bottom: 6px; }
+.card h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; color: var(--cp-text); }
+.card p { font-size: 13px; color: var(--cp-text-muted); margin-bottom: 0; line-height: 1.45; }
+
+/* Four Pillars */
+.pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+.pillar {
+  text-align: center; padding: 24px 12px;
+  background: var(--cp-surface); border: 1px solid var(--cp-border);
+  border-radius: 8px; box-shadow: var(--cp-card-shadow);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.pillar:hover { border-color: var(--cp-accent); box-shadow: 0 0 0 1px var(--cp-accent), var(--cp-card-shadow); }
+.pillar__icon { font-size: 30px; margin-bottom: 10px; }
+.pillar__title { font-size: 14px; font-weight: 700; color: var(--cp-text); }
+.pillar__desc { font-size: 12px; color: var(--cp-text-muted); margin-top: 4px; }
+
+/* Flow Diagram */
+.flow { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 24px 0; flex-wrap: wrap; }
+.flow__step {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 14px; background: var(--cp-surface);
+  border: 1px solid var(--cp-border); border-radius: 6px;
+  min-width: 110px; text-align: center; box-shadow: var(--cp-card-shadow);
+}
+.flow__step-num { font-size: 10px; font-weight: 700; color: var(--cp-accent); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+.flow__step-label { font-size: 12px; font-weight: 600; color: var(--cp-text); }
+.flow__step-desc { font-size: 11px; color: var(--cp-text-muted); margin-top: 2px; }
+.flow__arrow { font-size: 16px; color: var(--cp-accent); flex-shrink: 0; opacity: 0.6; }
+
+/* Transition Slides */
+.slide--transition { text-align: center; }
+.slide--transition::before { opacity: 0; }
+.slide--transition .slide__content { text-align: center; max-width: 680px; }
+.slide--transition .transition-icon { font-size: 52px; margin-bottom: 18px; }
+.slide--transition h2 { font-size: 36px; }
+.slide--transition p { font-size: 18px; max-width: 540px; margin: 0 auto 14px; }
+
+/* Poll Slide */
+.poll-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 22px; max-width: 600px; margin-left: auto; margin-right: auto; }
+.poll-option {
+  padding: 16px; background: var(--cp-surface); border: 1px solid var(--cp-border);
+  border-radius: 8px; text-align: center; font-size: 16px; font-weight: 500;
+  cursor: default; transition: border-color 0.2s, box-shadow 0.2s;
+  box-shadow: var(--cp-card-shadow);
+}
+.poll-option:hover { border-color: var(--cp-accent); box-shadow: 0 0 0 1px var(--cp-accent); }
+
+/* Callout */
+.slide-callout {
+  margin: 14px 0; padding: 12px 16px;
+  background: var(--cp-accent-soft); border-left: 3px solid var(--cp-accent);
+  border-radius: 4px; font-size: 14px; color: var(--cp-text); line-height: 1.5;
+}
+.slide-callout strong { color: var(--cp-accent); }
+
+/* Example Box */
+.example {
+  margin: 12px 0; padding: 14px 16px;
+  background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 6px;
+  box-shadow: inset 3px 0 0 var(--cp-accent-glow);
+}
+.example__label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--cp-accent); letter-spacing: 0.5px; margin-bottom: 5px; }
+.example p { font-size: 14px; margin-bottom: 0; color: var(--cp-text); line-height: 1.5; }
+
+/* Progress Bar */
+.progress { position: fixed; bottom: 0; left: 0; right: 0; height: 3px; background: var(--cp-border); z-index: 100; }
+.progress__fill { height: 100%; background: var(--cp-accent); transition: width 0.3s ease; }
+
+/* Controls */
+.controls { position: fixed; bottom: 14px; right: 24px; display: flex; align-items: center; gap: 12px; z-index: 100; font-size: 12px; color: var(--cp-text-soft); }
+.controls__counter { font-weight: 600; font-variant-numeric: tabular-nums; }
+.controls__hint { opacity: 0.45; font-size: 11px; }
+
+/* Presenter Notes */
+.notes { position: fixed; bottom: 36px; left: 24px; right: 24px; padding: 12px 16px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 6px; font-size: 13px; color: var(--cp-text-muted); line-height: 1.5; display: none; z-index: 100; max-height: 88px; overflow-y: auto; box-shadow: 0 -4px 16px rgba(0,0,0,0.06); }
+.notes.visible { display: block; }
+.notes__label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--cp-accent); margin-bottom: 3px; letter-spacing: 0.5px; }
+
+/* Logo in corner */
+.corner-logo { position: fixed; top: 18px; left: 22px; z-index: 100; display: flex; align-items: center; gap: 6px; opacity: 0.45; }
+.corner-logo span { font-size: 10px; font-weight: 600; color: var(--cp-text-soft); text-transform: uppercase; letter-spacing: 0.8px; }
+
+@media (max-width: 768px) {
+  .slide { padding: 32px 24px; }
+  .slide h1 { font-size: 32px; }
+  .slide h2 { font-size: 26px; }
+  .slide p { font-size: 16px; }
+  .pillars { grid-template-columns: repeat(2, 1fr); }
+  .cards { grid-template-columns: 1fr; }
+  .flow { flex-direction: column; }
+}
+@media print {
+  .slide { position: relative; opacity: 1; pointer-events: auto; page-break-after: always; height: auto; min-height: 100vh; }
+  .progress, .controls, .notes, .corner-logo { display: none; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="corner-logo">
+  <svg width="16" height="16" viewBox="0 0 23 23"><path fill="#F25022" d="M0 0h11v11H0z"/><path fill="#7FBA00" d="M12 0h11v11H12z"/><path fill="#00A4EF" d="M0 12h11v11H0z"/><path fill="#FFB900" d="M12 12h11v11H12z"/></svg>
+  <span>Microsoft</span>
+</div>
+
+<div class="deck">
+
+  <!-- SLIDE 1: Title -->
+  <div class="slide slide--title active" data-notes="Welcome everyone. Today we're covering the fundamentals of Copilot Studio — the four building blocks that make up every agent. This will prepare you for the hands-on lab.">
+    <div class="slide__content">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 23 23"><path fill="#F25022" d="M0 0h11v11H0z"/><path fill="#7FBA00" d="M12 0h11v11H12z"/><path fill="#00A4EF" d="M0 12h11v11H0z"/><path fill="#FFB900" d="M12 12h11v11H12z"/></svg>
+        <span>Microsoft Copilot Studio</span>
+      </div>
+      <h1>Copilot Studio Fundamentals</h1>
+      <p class="subtitle">The building blocks of intelligent agents</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: What Are Agents? -->
+  <div class="slide" data-notes="An agent is NOT a generic chatbot. It's a purpose-built AI assistant that knows YOUR data, takes real actions, and maintains context across a conversation. Low-code — drag and drop, no coding needed.">
+    <div class="slide__content">
+      <h2>What Are Agents?</h2>
+      <p>An <strong>agent</strong> is a specialized AI assistant designed for specific tasks.</p>
+      <div class="cards" style="margin-top:24px;">
+        <div class="card">
+          <div class="card__icon">📚</div>
+          <h4>Knows Your Data</h4>
+          <p>Policies, documents, databases — grounded in your organization's actual information</p>
+        </div>
+        <div class="card">
+          <div class="card__icon">⚡</div>
+          <h4>Takes Action</h4>
+          <p>Sends messages, creates events, updates records — real work, not just answers</p>
+        </div>
+        <div class="card">
+          <div class="card__icon">🧠</div>
+          <h4>Maintains Context</h4>
+          <p>Remembers the conversation so follow-up questions work naturally</p>
+        </div>
+        <div class="card">
+          <div class="card__icon">🔧</div>
+          <h4>Low-Code</h4>
+          <p>Drag and drop — no coding skills required to build and deploy</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: When to Use Copilot Studio -->
+  <div class="slide" data-notes="M365 Copilot is great for general AI across Office apps. But when you need to go deeper — custom knowledge, multi-step automation, or embed it into a specific tool — that's when you build a custom agent.">
+    <div class="slide__content">
+      <h2>When to Use Copilot Studio</h2>
+      <p>M365 Copilot handles general AI. Build a custom agent when:</p>
+      <div class="cards" style="margin-top:20px;">
+        <div class="card">
+          <div class="card__icon">🔀</div>
+          <h4>Multi-Source Knowledge</h4>
+          <p>You need to combine data from SharePoint, databases, APIs, and documents beyond M365</p>
+        </div>
+        <div class="card">
+          <div class="card__icon">🔄</div>
+          <h4>Multi-Step Workflows</h4>
+          <p>"When someone submits an expense, approve it, update the tracker, and notify the manager" — all automated</p>
+        </div>
+        <div class="card">
+          <div class="card__icon">💬</div>
+          <h4>In-Tool Experience</h4>
+          <p>An onboarding agent in Teams that guides HR through policies, sends forms, and schedules meetings</p>
+        </div>
+        <div class="card">
+          <div class="card__icon">🎯</div>
+          <h4>Domain-Specific Answers</h4>
+          <p>When generic AI isn't precise enough — you need answers grounded in YOUR documents only</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: Model Agnostic Architecture -->
+  <div class="slide" style="text-align:center;" data-notes="Key differentiator here: Copilot Studio doesn't lock you into one AI model. It acts as an agnostic orchestration layer. You have the flexibility to route complex reasoning tasks to GPT or Claude, while leveraging Microsoft's highly cost-effective MAI models for high-volume everyday tasks like classification and summarization. This gives you both flexibility AND cost control. The full model catalog is at microsoft.ai/models.">
+    <div class="slide__content" style="text-align:center;">
+      <h2 style="text-align:center;">Model Agnostic</h2>
+      <p style="text-align:center; max-width:640px; margin:0 auto 32px;">One orchestration layer. Any model. Route by task complexity and cost.</p>
+
+      <!-- Model badges in a horizontal strip -->
+      <div style="display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:32px;">
+        <div style="display:flex; flex-direction:column; align-items:center; padding:20px 24px; background:var(--cp-surface); border:1px solid var(--cp-border); border-radius:50px; min-width:140px; box-shadow:var(--cp-card-shadow);">
+          <span style="font-size:28px; margin-bottom:6px;">🧠</span>
+          <span style="font-size:14px; font-weight:700; color:var(--cp-text);">OpenAI / GPT</span>
+          <span style="font-size:11px; color:var(--cp-text-muted);">Complex reasoning</span>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; padding:20px 24px; background:var(--cp-surface); border:1px solid var(--cp-border); border-radius:50px; min-width:140px; box-shadow:var(--cp-card-shadow);">
+          <span style="font-size:28px; margin-bottom:6px;">🔮</span>
+          <span style="font-size:14px; font-weight:700; color:var(--cp-text);">Claude</span>
+          <span style="font-size:11px; color:var(--cp-text-muted);">Long-context analysis</span>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; padding:20px 24px; background:var(--cp-surface); border:1px solid var(--cp-border); border-radius:50px; min-width:140px; box-shadow:var(--cp-card-shadow);">
+          <span style="font-size:28px; margin-bottom:6px;">⚡</span>
+          <span style="font-size:14px; font-weight:700; color:var(--cp-text);">Grok</span>
+          <span style="font-size:11px; color:var(--cp-text-muted);">Real-time inference</span>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; padding:20px 24px; background:linear-gradient(135deg, var(--cp-accent-soft), transparent); border:2px solid var(--cp-accent); border-radius:50px; min-width:140px; box-shadow:var(--cp-card-shadow);">
+          <span style="font-size:28px; margin-bottom:6px;">Ⓜ️</span>
+          <span style="font-size:14px; font-weight:700; color:var(--cp-accent);">Microsoft MAI</span>
+          <span style="font-size:11px; color:var(--cp-text-muted);">High-volume, low-cost</span>
+        </div>
+      </div>
+
+      <!-- Quote-style callout -->
+      <div style="max-width:700px; margin:0 auto; padding:20px 28px; background:var(--cp-surface); border-radius:10px; border-left:4px solid var(--cp-accent); box-shadow:var(--cp-card-shadow); text-align:left;">
+        <p style="font-size:16px; font-style:italic; color:var(--cp-text); margin-bottom:8px; line-height:1.6;">"Route complex tasks to GPT or Claude. Leverage MAI for high-volume operations. Flexibility <em>and</em> cost control — in one platform."</p>
+        <p style="font-size:12px; color:var(--cp-text-soft); margin-bottom:0;">Explore the full catalog → <a href="https://microsoft.ai/models/" style="color:var(--cp-accent); text-decoration:none; font-weight:600;">microsoft.ai/models</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Native Microsoft Product Integration -->
+  <div class="slide" data-notes="This is the data gravity and native integration argument. Your organization's data already lives in Microsoft 365 — Teams messages, SharePoint documents, Outlook emails. Copilot Studio agents connect to all of it natively through 1400+ pre-built connectors. No custom API plumbing required. Azure gives you compute and AI services, Fabric gives you unified analytics, Dynamics gives you CRM and ERP. The agent meets your data where it already lives — and acts on it.">
+    <div class="slide__content">
+      <h2>Native Microsoft Integration</h2>
+      <p>Your data already lives in Microsoft. Agents meet it where it is.</p>
+
+      <!-- Horizontal integration strip with connector line -->
+      <div style="position:relative; margin:36px 0 28px; padding:0 20px;">
+        <!-- Connector line -->
+        <div style="position:absolute; top:50%; left:40px; right:40px; height:2px; background:linear-gradient(90deg, var(--cp-accent), var(--cp-border), var(--cp-accent)); opacity:0.4; z-index:0;"></div>
+
+        <div style="display:flex; justify-content:space-between; position:relative; z-index:1;">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <div style="width:64px; height:64px; border-radius:14px; background:var(--cp-surface); border:1px solid var(--cp-border); display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:var(--cp-card-shadow);">☁️</div>
+            <span style="font-size:13px; font-weight:700; color:var(--cp-text);">Azure</span>
+            <span style="font-size:10px; color:var(--cp-text-muted); max-width:100px; text-align:center;">AI Services & compute</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <div style="width:64px; height:64px; border-radius:14px; background:var(--cp-surface); border:1px solid var(--cp-border); display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:var(--cp-card-shadow);">💼</div>
+            <span style="font-size:13px; font-weight:700; color:var(--cp-text);">M365 / WorkIQ</span>
+            <span style="font-size:10px; color:var(--cp-text-muted); max-width:100px; text-align:center;">Teams, SharePoint, Outlook</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <div style="width:64px; height:64px; border-radius:14px; background:var(--cp-surface); border:1px solid var(--cp-border); display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:var(--cp-card-shadow);">📊</div>
+            <span style="font-size:13px; font-weight:700; color:var(--cp-text);">Fabric</span>
+            <span style="font-size:10px; color:var(--cp-text-muted); max-width:100px; text-align:center;">Unified analytics & data</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <div style="width:64px; height:64px; border-radius:14px; background:var(--cp-surface); border:1px solid var(--cp-border); display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:var(--cp-card-shadow);">🏢</div>
+            <span style="font-size:13px; font-weight:700; color:var(--cp-text);">Dynamics 365</span>
+            <span style="font-size:10px; color:var(--cp-text-muted); max-width:100px; text-align:center;">CRM, ERP & business data</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <div style="width:64px; height:64px; border-radius:14px; background:var(--cp-surface); border:1px solid var(--cp-border); display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:var(--cp-card-shadow);">⚙️</div>
+            <span style="font-size:13px; font-weight:700; color:var(--cp-text);">Power Platform</span>
+            <span style="font-size:10px; color:var(--cp-text-muted); max-width:100px; text-align:center;">Low-code apps & flows</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-column value props -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:8px;">
+        <div style="padding:16px 20px; background:var(--cp-accent-soft); border-radius:8px;">
+          <h4 style="font-size:14px; font-weight:700; color:var(--cp-accent); margin-bottom:4px;">Data Gravity</h4>
+          <p style="font-size:13px; color:var(--cp-text-muted); margin:0; line-height:1.5;">Your data already lives here — agents meet it where it is, no migration required.</p>
+        </div>
+        <div style="padding:16px 20px; background:var(--cp-accent-soft); border-radius:8px;">
+          <h4 style="font-size:14px; font-weight:700; color:var(--cp-accent); margin-bottom:4px;">1,400+ Connectors</h4>
+          <p style="font-size:13px; color:var(--cp-text-muted); margin:0; line-height:1.5;">Pre-built integrations to every Microsoft service — zero custom API plumbing.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Four Building Blocks Overview -->
+  <div class="slide slide--section" data-notes="Every agent in Copilot Studio is built from these four components. Let's go through each one.">
+    <div class="slide__content">
+      <h2>Four Building Blocks of an Agent</h2>
+      <p style="font-size:18px; color:var(--cp-text-muted);">Every Copilot Studio agent is assembled from:</p>
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pillar__icon">📚</div>
+          <div class="pillar__title">Knowledge</div>
+          <div class="pillar__desc">Data & context for answers</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar__icon">🛠️</div>
+          <div class="pillar__title">Tools</div>
+          <div class="pillar__desc">Actions the agent performs</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar__icon">💬</div>
+          <div class="pillar__title">Topics</div>
+          <div class="pillar__desc">Conversation entry points</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar__icon">📋</div>
+          <div class="pillar__title">Instructions</div>
+          <div class="pillar__desc">Tone, rules & boundaries</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Knowledge -->
+  <div class="slide" data-notes="Knowledge is two things: the instructions you write (persona/context), and the data sources you connect. When you disable General Knowledge, the agent ONLY answers from your sources — no hallucination.">
+    <div class="slide__content">
+      <h2>📚 Knowledge</h2>
+      <p>The data and context your agent uses to answer accurately.</p>
+      <h3 style="margin-top:24px;">Two Parts:</h3>
+      <ul>
+        <li><strong>Custom Instructions</strong> — The agent's purpose and persona. "You are an IT support agent. You help employees troubleshoot software issues."</li>
+        <li><strong>Knowledge Sources</strong> — SharePoint, documents, wikis, databases. The agent pulls real excerpts to ground its answers.</li>
+      </ul>
+      <div class="slide-callout">
+        <strong>Key concept:</strong> You can force the agent to ONLY use your sources — preventing it from guessing or "hallucinating" answers.
+      </div>
+      <div class="example">
+        <div class="example__label">Example</div>
+        <p>A "Policy Assistant" connected to your HR SharePoint. Ask "What's our PTO accrual rate?" → retrieves the exact text from the policy document.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Tools -->
+  <div class="slide" data-notes="Tools are what make an agent MORE than a chatbot. It can actually DO things — send emails, update records, call APIs, trigger Power Automate flows. You define inputs and outputs, then chain them together.">
+    <div class="slide__content">
+      <h2>🛠️ Tools (Actions)</h2>
+      <p>What the agent can <strong>do</strong> beyond chatting.</p>
+      <ul>
+        <li>Send an email or Teams message</li>
+        <li>Create or update calendar events</li>
+        <li>Add/edit records in SharePoint or Dataverse</li>
+        <li>Call Power Automate flows or REST APIs</li>
+      </ul>
+      <h3 style="margin-top:20px;">How They Work</h3>
+      <ul>
+        <li><strong>Define inputs & outputs</strong> — e.g., email needs: recipient, subject, body</li>
+        <li><strong>Chain actions</strong> — Retrieve data → Summarize → Send notification</li>
+        <li><strong>Connect external systems</strong> — CRMs, internal APIs, any HTTP endpoint</li>
+      </ul>
+      <div class="example">
+        <div class="example__label">Example: Expense Helper</div>
+        <p>User says "Submit expense" → Agent grabs details → Adds to SharePoint list → Emails the approver. All automatic.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: Topics -->
+  <div class="slide" data-notes="Topics are the entry points — how the agent decides WHAT to do. You write a description, and the AI matches user intent to the right topic. No keyword matching needed. Then the topic maps to actions.">
+    <div class="slide__content">
+      <h2>💬 Topics</h2>
+      <p>Conversational triggers — the entry points for your agent's capabilities.</p>
+      <ul>
+        <li><strong>Generative matching</strong> — The AI interprets intent, not exact keywords</li>
+        <li><strong>Topic descriptions</strong> — You write what the topic covers; the AI decides when to activate it</li>
+        <li><strong>Maps to actions</strong> — Each topic connects to the steps the agent takes</li>
+      </ul>
+      <div class="example">
+        <div class="example__label">Example</div>
+        <p>User: "I need help setting up my new laptop" → AI matches to "Submit IT Ticket" topic → Agent collects details → Pushes ticket to helpdesk.</p>
+      </div>
+      <div class="slide-callout">
+        <strong>Key insight:</strong> The user doesn't need to say magic words. The AI understands intent from the topic description you provide.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: Instructions -->
+  <div class="slide" data-notes="Instructions are your guardrails. They set the persona, enforce rules, and define boundaries. Think of them as the agent's 'operating manual' that runs behind every response.">
+    <div class="slide__content">
+      <h2>📋 Instructions</h2>
+      <p>Rules, tone, and boundaries that guide every response.</p>
+      <h3 style="margin-top:20px;">Three Areas:</h3>
+      <ul>
+        <li><strong>Role & Persona</strong> — "You are a customer service agent for Contoso Retail." Sets tone: friendly, formal, concise.</li>
+        <li><strong>Response Guidelines</strong> — "Always use bullet points." "If you don't know, say so." "Never share confidential data."</li>
+        <li><strong>Memory & Context</strong> — How many turns to remember. What details to carry forward.</li>
+      </ul>
+      <div class="example">
+        <div class="example__label">Example: Benefits Advisor</div>
+        <p>"Always reference the latest HR handbook. If asked about enrollment deadlines, provide specific dates. Keep answers under 150 words."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: How They Work Together -->
+  <div class="slide" data-notes="This is the orchestrator in action. The AI listens for a topic match, applies your instructions for tone, pulls knowledge to ground the answer, and calls tools to take action. All in one fluid conversation.">
+    <div class="slide__content">
+      <h2>How They Work Together</h2>
+      <p>The orchestrator coordinates all four building blocks:</p>
+      <div class="flow">
+        <div class="flow__step">
+          <div class="flow__step-num">1</div>
+          <div class="flow__step-label">User speaks</div>
+          <div class="flow__step-desc">"Show me my PTO balance"</div>
+        </div>
+        <div class="flow__arrow">→</div>
+        <div class="flow__step">
+          <div class="flow__step-num">2</div>
+          <div class="flow__step-label">Topics</div>
+          <div class="flow__step-desc">Matches "Check PTO"</div>
+        </div>
+        <div class="flow__arrow">→</div>
+        <div class="flow__step">
+          <div class="flow__step-num">3</div>
+          <div class="flow__step-label">Instructions</div>
+          <div class="flow__step-desc">Friendly, concise tone</div>
+        </div>
+        <div class="flow__arrow">→</div>
+        <div class="flow__step">
+          <div class="flow__step-num">4</div>
+          <div class="flow__step-label">Knowledge</div>
+          <div class="flow__step-desc">Queries HR SharePoint</div>
+        </div>
+        <div class="flow__arrow">→</div>
+        <div class="flow__step">
+          <div class="flow__step-num">5</div>
+          <div class="flow__step-label">Tools</div>
+          <div class="flow__step-desc">Calls Power Automate flow</div>
+        </div>
+        <div class="flow__arrow">→</div>
+        <div class="flow__step">
+          <div class="flow__step-num">6</div>
+          <div class="flow__step-label">Response</div>
+          <div class="flow__step-desc">Delivers answer to user</div>
+        </div>
+      </div>
+      <div class="slide-callout" style="margin-top:24px;">
+        <strong>Generative planning:</strong> The orchestrator decides which steps to take, in what order, adapting to context. If something fails, it follows your exception-handling rules.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: Power Platform Overview -->
+  <div class="slide" data-notes="Before we zoom into specific tools, here is the big picture. The Power Platform is five tools sitting on a shared data layer. Connectors bring data in from 1000+ sources. AI Builder adds intelligence.">
+    <div class="slide__content">
+      <h2>The Power Platform</h2>
+      <p>Five tools, one shared foundation.</p>
+
+      <div style="margin-top:24px; background:var(--cp-surface); border:1px solid var(--cp-border); border-radius:10px; padding:28px 24px 0; box-shadow:var(--cp-card-shadow); overflow:hidden;">
+        <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; margin-bottom:24px;">
+
+          <div style="text-align:center; padding:14px 6px; border-radius:6px; background:var(--cp-surface-soft);">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCA5NiA5NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzQzMDNfMTIzMCkiPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDFfNDMwM18xMjMwKSI+CjxwYXRoIGQ9Ik00NC4xNTUzIDkuNzcxOTZMNjIuOTI1NCA0Mi42MTk2QzY0LjgzMDUgNDUuOTUzNiA2NC44MzA1IDUwLjA0NjQgNjIuOTI1NCA1My4zODA0TDQ0LjE1NTMgODYuMjI4QzM4Ljc4MDggOTUuNjMzNCAyNS4yMTkgOTUuNjMzNSAxOS44NDQ1IDg2LjIyOEwyLjI1MjUgNTUuNDQyMUMtMC4zODI2MzcgNTAuODMwNiAtMC4zODI2NDUgNDUuMTY5NCAyLjI1MjQ5IDQwLjU1NzlMMTkuODQ0NSA5Ljc3MTk2QzI1LjIxOSAwLjM2NjU1MSAzOC43ODA4IDAuMzY2NTQ5IDQ0LjE1NTMgOS43NzE5NloiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik00NC4xNTUzIDkuNzcxOTZMNjIuOTI1NCA0Mi42MTk2QzY0LjgzMDUgNDUuOTUzNiA2NC44MzA1IDUwLjA0NjQgNjIuOTI1NCA1My4zODA0TDQ0LjE1NTMgODYuMjI4QzM4Ljc4MDggOTUuNjMzNCAyNS4yMTkgOTUuNjMzNSAxOS44NDQ1IDg2LjIyOEwyLjI1MjUgNTUuNDQyMUMtMC4zODI2MzcgNTAuODMwNiAtMC4zODI2NDUgNDUuMTY5NCAyLjI1MjQ5IDQwLjU1NzlMMTkuODQ0NSA5Ljc3MTk2QzI1LjIxOSAwLjM2NjU1MSAzOC43ODA4IDAuMzY2NTQ5IDQ0LjE1NTMgOS43NzE5NloiIGZpbGw9InVybCgjcGFpbnQxX3JhZGlhbF80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik02NS45OTk5IDQ4TDQ0LjE1NTMgODYuMjI4QzM4Ljc4MDggOTUuNjMzNCAyNS4yMTkgOTUuNjMzNCAxOS44NDQ1IDg2LjIyOEwxLjk5OTg4IDU1QzcuMzA1NjggNjQuMjg1MiAyMC42OTQxIDY0LjI4NTIgMjUuOTk5OSA1NUw0Ny45OTk5IDE2LjVMNjUuOTk5OSA0OFoiIGZpbGw9InVybCgjcGFpbnQyX2xpbmVhcl80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik02NS45OTk5IDQ4TDQ0LjE1NTMgODYuMjI4QzM4Ljc4MDggOTUuNjMzNCAyNS4yMTkgOTUuNjMzNCAxOS44NDQ1IDg2LjIyOEwxLjk5OTg4IDU1QzcuMzA1NjggNjQuMjg1MiAyMC42OTQxIDY0LjI4NTIgMjUuOTk5OSA1NUw0Ny45OTk5IDE2LjVMNjUuOTk5OSA0OFoiIGZpbGw9InVybCgjcGFpbnQzX2xpbmVhcl80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik01NC45NDU4IDI4LjY1NTRMODEuOTk5OSA3Nkw5My4zODgxIDU2LjA3MDVDOTYuMjQ1OCA1MS4wNjk2IDk2LjI0NTggNDQuOTMwNCA5My4zODgxIDM5LjkyOTVMNzYuMTU1MyA5Ljc3MTk2QzcwLjc4MDggMC4zNjY1NTQgNTcuMjE5IDAuMzY2NTU0IDUxLjg0NDUgOS43NzE5N0w0MS4wNTM5IDI4LjY1NTRDNDQuMTI1MSAyMy4yODA5IDUxLjg3NDcgMjMuMjgwOSA1NC45NDU4IDI4LjY1NTRaIiBmaWxsPSJ1cmwoI3BhaW50NF9saW5lYXJfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNNTQuOTQ1OCAyOC42NTU0TDgxLjk5OTkgNzZMOTMuMzg4MSA1Ni4wNzA1Qzk2LjI0NTggNTEuMDY5NiA5Ni4yNDU4IDQ0LjkzMDQgOTMuMzg4MSAzOS45Mjk1TDc2LjE1NTMgOS43NzE5NkM3MC43ODA4IDAuMzY2NTU0IDU3LjIxOSAwLjM2NjU1NCA1MS44NDQ1IDkuNzcxOTdMNDEuMDUzOSAyOC42NTU0QzQ0LjEyNTEgMjMuMjgwOSA1MS44NzQ3IDIzLjI4MDkgNTQuOTQ1OCAyOC42NTU0WiIgZmlsbD0idXJsKCNwYWludDVfbGluZWFyXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTc5LjczMTggMjMuOTY5MUw0Ny45OTk5IDc5LjVMNTEuODQ0NSA4Ni4yMjhDNTcuMjE5IDk1LjYzMzQgNzAuNzgwOCA5NS42MzM1IDc2LjE1NTMgODYuMjI4TDk0LjAzMDggNTQuOTQ1OUM5Ni40OTAyIDUwLjY0MTkgOTYuNDkwMiA0NS4zNTgxIDk0LjAzMDggNDEuMDU0MUw3OS43MzE4IDE2LjAzMDlDODEuMTM3MiAxOC40OTAzIDgxLjEzNzIgMjEuNTA5NiA3OS43MzE4IDIzLjk2OTFaIiBmaWxsPSJ1cmwoI3BhaW50Nl9saW5lYXJfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNNTEuODQ0NSA4Ni4yMjhMNDcuOTk5OSA3OS41TDY1Ljk5OTkgNDhMODEuOTk5OSA3Nkw3Ni4xNTUzIDg2LjIyOEM3MC43ODA4IDk1LjYzMzQgNTcuMjE5IDk1LjYzMzQgNTEuODQ0NSA4Ni4yMjhaIiBmaWxsPSJ1cmwoI3BhaW50N19saW5lYXJfNDMwM18xMjMwKSIvPgo8L2c+CjwvZz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl80MzAzXzEyMzAiIHgxPSIxNS45OTk5IiB5MT0iNjAuNSIgeDI9IjI3Ljk5OTQiIHkyPSI1LjAwMDAxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM1MjBCNTYiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzQyNzc0Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQxX3JhZGlhbF80MzAzXzEyMzAiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzEuNDk5OSA4LjAwMDAyKSByb3RhdGUoMTIzLjgxMSkgc2NhbGUoNjUuNTkzNSAyMC4zMTU3KSI+CjxzdG9wIG9mZnNldD0iMC41MTIzOTEiIHN0b3AtY29sb3I9IiM0QzFFNEMiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0QzFFNEMiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDJfbGluZWFyXzQzMDNfMTIzMCIgeDE9IjExLjk5OTkiIHkxPSI3MSIgeDI9IjU5LjQ5OTkiIHkyPSI0MS41IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNENDY3QjkiLz4KPHN0b3Agb2Zmc2V0PSIwLjMwODA3OSIgc3RvcC1jb2xvcj0iIzk4MkY5MCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3NDI3NzQiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDNfbGluZWFyXzQzMDNfMTIzMCIgeDE9IjQzLjk5OTkiIHkxPSI1My40OTk4IiB4Mj0iNjcuNSIgeTI9IjUwLjk5OTgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzc0Mjc3NCIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzUyMEI1NiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50NF9saW5lYXJfNDMwM18xMjMwIiB4MT0iNDIuOTk5OSIgeTE9IjI5IiB4Mj0iODIuNDk5OSIgeTI9IjU2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFOUExQ0IiLz4KPHN0b3Agb2Zmc2V0PSIwLjQwODI5IiBzdG9wLWNvbG9yPSIjRDQ2N0I5Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0JCMzVBNCIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50NV9saW5lYXJfNDMwM18xMjMwIiB4MT0iNjcuNDk5OSIgeTE9IjIzLjUiIHgyPSI4MC45OTk5IiB5Mj0iMjYuNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRTQ4Q0M3IiBzdG9wLW9wYWNpdHk9IjAiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQkIzNUE0Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ2X2xpbmVhcl80MzAzXzEyMzAiIHgxPSI4OS4yNTY1IiB5MT0iNzcuMTYyMSIgeDI9Ijc2LjQ1MTUiIHkyPSI0MS4zODM2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFNDhDQzciLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRjdDNEUyIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ3X2xpbmVhcl80MzAzXzEyMzAiIHgxPSI3NS4xOTk5IiB5MT0iNzcuNTgwMSIgeDI9IjU0Ljg2OSIgeTI9IjMyLjA3NzciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0U0OENDNyIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMC42NzcyNCIgc3RvcC1jb2xvcj0iI0Q0NjdCOSIgc3RvcC1vcGFjaXR5PSIwLjUiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQkIzNUE0Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxjbGlwUGF0aCBpZD0iY2xpcDBfNDMwM18xMjMwIj4KPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8Y2xpcFBhdGggaWQ9ImNsaXAxXzQzMDNfMTIzMCI+CjxyZWN0IHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" alt="Power Apps" style="width:40px; height:40px; margin-bottom:6px;">
+            <div style="font-size:12px; font-weight:600; color:var(--cp-text);">Power Apps</div>
+            <div style="font-size:10px; color:var(--cp-text-muted); margin-top:2px;">Low-code apps</div>
+          </div>
+
+          <div style="text-align:center; padding:14px 6px; border-radius:6px; background:var(--cp-surface-soft);">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCA5NiA5NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzQzMDNfMTIzMCkiPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDFfNDMwM18xMjMwKSI+CjxwYXRoIGQ9Ik01Mi41MDkzIDNDNTUuMzY1NyAzIDU4LjA4NTggNC4yMjE0OCA1OS45ODM0IDYuMzU2MzZMODIuNjU3NyAzMS44NjQ5Qzg4LjkxMDYgMzguODk5NSA4NS4wMDA1IDUwLjA2NjEgNzUuNzI1MSA1MS42NjMyTDIxLjUgNjFMMjguMjk5NyA1My4zMTM0QzMwLjk4MTkgNTAuMjgxMyAzMC45NzY1IDQ1LjcyMzUgMjguMjg3IDQyLjY5NzlMNy43OTQzNSAxOS42NDM2QzIuMDYxODkgMTMuMTk0NiA2LjYzOTk1IDMgMTUuMjY4NCAzSDUyLjUwOTNaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNMTUuMjY4NCA5M0M2LjYzOTk1IDkzIDIuMDYxOSA4Mi44MDU0IDcuNzk0MzYgNzYuMzU2M0w1OS4wOTQ1IDE4LjY0MzZDNjIuNDYyNCAxNC44NTQ4IDYyLjQ2MjQgOS4xNDUyMiA1OS4wOTQ1IDUuMzU2MzZMNTcgM0w5MS4wOTQ1IDQxLjM1NjRDOTQuNDYyNCA0NS4xNDUzIDk0LjQ2MjQgNTAuODU0OCA5MS4wOTQ1IDU0LjY0MzdMNTkuOTgzNCA4OS42NDM2QzU4LjA4NTggOTEuNzc4NSA1NS4zNjU3IDkzIDUyLjUwOTMgOTNIMTUuMjY4NFoiIGZpbGw9InVybCgjcGFpbnQxX2xpbmVhcl80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik0xNS4yNjg0IDkzQzYuNjM5OTUgOTMgMi4wNjE5IDgyLjgwNTQgNy43OTQzNiA3Ni4zNTYzTDU5LjA5NDUgMTguNjQzNkM2Mi40NjI0IDE0Ljg1NDggNjIuNDYyNCA5LjE0NTIyIDU5LjA5NDUgNS4zNTYzNkw1NyAzTDkxLjA5NDUgNDEuMzU2NEM5NC40NjI0IDQ1LjE0NTMgOTQuNDYyNCA1MC44NTQ4IDkxLjA5NDUgNTQuNjQzN0w1OS45ODM0IDg5LjY0MzZDNTguMDg1OCA5MS43Nzg1IDU1LjM2NTcgOTMgNTIuNTA5MyA5M0gxNS4yNjg0WiIgZmlsbD0idXJsKCNwYWludDJfbGluZWFyXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTM4LjM2MTEgOTNDMzMuMTg0IDkzIDMwLjQzNzEgODYuODgzMyAzMy44NzY2IDgzLjAxMzlMNzUuMDk0NSAzNi42NDM2Qzc4LjQ2MjQgMzIuODU0OCA3OC40NjI0IDI3LjE0NTIgNzUuMDk0NSAyMy4zNTYzTDcxIDE4Ljc1TDkxLjA5NDUgNDEuMzU2M0M5NC40NjI0IDQ1LjE0NTIgOTQuNDYyNCA1MC44NTQ3IDkxLjA5NDYgNTQuNjQzNkw1OS45ODM0IDg5LjY0MzdDNTguMDg1OCA5MS43Nzg1IDU1LjM2NTcgOTMgNTIuNTA5MyA5M0gzOC4zNjExWiIgZmlsbD0idXJsKCNwYWludDNfbGluZWFyXzQzMDNfMTIzMCkiLz4KPC9nPgo8L2c+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfNDMwM18xMjMwIiB4MT0iNDgiIHkxPSIzMS41IiB4Mj0iMTQiIHkyPSItMi41MDAwMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMTAyNzg0Ii8+CjxzdG9wIG9mZnNldD0iMC4yNzQwNTMiIHN0b3AtY29sb3I9IiMxQjQ0QjEiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjc2NEU3Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQxX2xpbmVhcl80MzAzXzEyMzAiIHgxPSI3Ni41IiB5MT0iMjUiIHgyPSIxMS41IiB5Mj0iOTEuNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMEZBRkZGIi8+CjxzdG9wIG9mZnNldD0iMC4xNzc4MjciIHN0b3AtY29sb3I9IiM0ODk0RkUiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjc2NEU3Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQyX2xpbmVhcl80MzAzXzEyMzAiIHgxPSIyOC41IiB5MT0iNzIiIHgyPSIzOC41IiB5Mj0iODMuNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMjc2NEU3IiBzdG9wLW9wYWNpdHk9IjAiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjA1MkNCIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQzX2xpbmVhcl80MzAzXzEyMzAiIHgxPSI4OSIgeTE9IjM4LjUiIHgyPSI0MyIgeTI9IjkwLjUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzZDRTBGRiIvPgo8c3RvcCBvZmZzZXQ9IjAuMjExNzIzIiBzdG9wLWNvbG9yPSIjNjZDMEZGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzU4QUFGRSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzQzMDNfMTIzMCI+CjxyZWN0IHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPGNsaXBQYXRoIGlkPSJjbGlwMV80MzAzXzEyMzAiPgo8cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+Cg==" alt="Power Automate" style="width:40px; height:40px; margin-bottom:6px;">
+            <div style="font-size:12px; font-weight:600; color:var(--cp-text);">Power Automate</div>
+            <div style="font-size:10px; color:var(--cp-text-muted); margin-top:2px;">Workflows &amp; RPA</div>
+          </div>
+
+          <div style="text-align:center; padding:14px 6px; border-radius:6px; background:var(--cp-surface-soft);">
+            <img src="data:image/png;base64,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" alt="Power BI" style="width:40px; height:40px; margin-bottom:6px;">
+            <div style="font-size:12px; font-weight:600; color:var(--cp-text);">Power BI</div>
+            <div style="font-size:10px; color:var(--cp-text-muted); margin-top:2px;">Analytics &amp; reporting</div>
+          </div>
+
+          <div style="text-align:center; padding:14px 6px; border-radius:6px; background:var(--cp-surface-soft); border:2px solid var(--cp-accent);">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCA5NiA5NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTY0LjMyNDIgNC43NzQ0OUM1Mi4zMTIxIDAuNzcwNDQgNDYuMzA1MiAtMS4yMzA0MiA0Mi4xNTIzIDEuNzYyNzdDMzguMDAwMSA0Ljc1NjE5IDM4IDExLjA4NzQgMzggMjMuNzQ5MVYzMy45OTkxTDI4LjMyNDIgMzAuNzc0NUMxNi4zMTIxIDI2Ljc3MDUgMTAuMzA1MiAyNC43Njk2IDYuMTUyMzQgMjcuNzYyOEMxLjk5OTk4IDMwLjc1NjIgMiAzNy4wODc0IDIgNDkuNzQ5MVY2Ny41ODVDMiA3NC41NDE3IDEuOTk5NiA3OC4wMjA5IDMuODg2NzIgODAuNjM5N0M1Ljc3NDMgODMuMjU4NiA5LjA3NTU5IDg0LjM1OTYgMTUuNjc1OCA4Ni41NTk2TDIwLjAwMiA4Ny45OTkxTDIwIDg4LjAwMTFMMzMuODkwNiA5Mi42M0M0MS4wNTI3IDk1LjAxNzMgNDQuNjM0IDk2LjIxMTcgNDguMjE2OCA5NS42NjEyQzUxLjc5OTggOTUuMTEwNSA1NC44NTc3IDkyLjg5NTkgNjAuOTcyNyA4OC40Njc4TDc5LjU5NTcgNzQuOTgzNUM4NC42MjQyIDcxLjM0MjEgODcuNTcwOSA2OS4yMDMyIDg5LjM2OTEgNjYuNzU2OUM4OS41NTEgNjYuNTE5NCA4OS43MjEzIDY2LjI2OTcgODkuODc4OSA2Ni4wMDVDOTAuMDUwMSA2NS43MzAzIDkwLjIxMiA2NS40NTE4IDkwLjM1OTQgNjUuMTYzMkM5MS45OTk2IDYxLjk1MDIgOTIgNTguMTk0OCA5MiA1MC42ODQ2VjI4LjQxNTFDOTIgMjEuNDU4MyA5Mi4wMDA3IDE3Ljk3OTIgOTAuMTEzMyAxNS4zNjA0Qzg4LjIyNTcgMTIuNzQxNiA4NC45MjQ0IDExLjY0MjUgNzguMzI0MiA5LjQ0MjQ2TDY0LjMyNDIgNC43NzQ0OVoiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik02NC4zMjQyIDQuNzc0NDlDNTIuMzEyMSAwLjc3MDQ0IDQ2LjMwNTIgLTEuMjMwNDIgNDIuMTUyMyAxLjc2Mjc3QzM4LjAwMDEgNC43NTYxOSAzOCAxMS4wODc0IDM4IDIzLjc0OTFWMzMuOTk5MUwyOC4zMjQyIDMwLjc3NDVDMTYuMzEyMSAyNi43NzA1IDEwLjMwNTIgMjQuNzY5NiA2LjE1MjM0IDI3Ljc2MjhDMS45OTk5OCAzMC43NTYyIDIgMzcuMDg3NCAyIDQ5Ljc0OTFWNjcuNTg1QzIgNzQuNTQxNyAxLjk5OTYgNzguMDIwOSAzLjg4NjcyIDgwLjYzOTdDNS43NzQzIDgzLjI1ODYgOS4wNzU1OSA4NC4zNTk2IDE1LjY3NTggODYuNTU5NkwyMC4wMDIgODcuOTk5MUwyMCA4OC4wMDExTDMzLjg5MDYgOTIuNjNDNDEuMDUyNyA5NS4wMTczIDQ0LjYzNCA5Ni4yMTE3IDQ4LjIxNjggOTUuNjYxMkM1MS43OTk4IDk1LjExMDUgNTQuODU3NyA5Mi44OTU5IDYwLjk3MjcgODguNDY3OEw3OS41OTU3IDc0Ljk4MzVDODQuNjI0MiA3MS4zNDIxIDg3LjU3MDkgNjkuMjAzMiA4OS4zNjkxIDY2Ljc1NjlDODkuNTUxIDY2LjUxOTQgODkuNzIxMyA2Ni4yNjk3IDg5Ljg3ODkgNjYuMDA1QzkwLjA1MDEgNjUuNzMwMyA5MC4yMTIgNjUuNDUxOCA5MC4zNTk0IDY1LjE2MzJDOTEuOTk5NiA2MS45NTAyIDkyIDU4LjE5NDggOTIgNTAuNjg0NlYyOC40MTUxQzkyIDIxLjQ1ODMgOTIuMDAwNyAxNy45NzkyIDkwLjExMzMgMTUuMzYwNEM4OC4yMjU3IDEyLjc0MTYgODQuOTI0NCAxMS42NDI1IDc4LjMyNDIgOS40NDI0Nkw2NC4zMjQyIDQuNzc0NDlaIiBmaWxsPSJ1cmwoI3BhaW50MV9yYWRpYWxfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNNjQuMzI0MiA0Ljc3NDQ5QzUyLjMxMjEgMC43NzA0NCA0Ni4zMDUyIC0xLjIzMDQyIDQyLjE1MjMgMS43NjI3N0MzOC4wMDAxIDQuNzU2MTkgMzggMTEuMDg3NCAzOCAyMy43NDkxVjMzLjk5OTFMMjguMzI0MiAzMC43NzQ1QzE2LjMxMjEgMjYuNzcwNSAxMC4zMDUyIDI0Ljc2OTYgNi4xNTIzNCAyNy43NjI4QzEuOTk5OTggMzAuNzU2MiAyIDM3LjA4NzQgMiA0OS43NDkxVjY3LjU4NUMyIDc0LjU0MTcgMS45OTk2IDc4LjAyMDkgMy44ODY3MiA4MC42Mzk3QzUuNzc0MyA4My4yNTg2IDkuMDc1NTkgODQuMzU5NiAxNS42NzU4IDg2LjU1OTZMMjAuMDAyIDg3Ljk5OTFMMjAgODguMDAxMUwzMy44OTA2IDkyLjYzQzQxLjA1MjcgOTUuMDE3MyA0NC42MzQgOTYuMjExNyA0OC4yMTY4IDk1LjY2MTJDNTEuNzk5OCA5NS4xMTA1IDU0Ljg1NzcgOTIuODk1OSA2MC45NzI3IDg4LjQ2NzhMNzkuNTk1NyA3NC45ODM1Qzg0LjYyNDIgNzEuMzQyMSA4Ny41NzA5IDY5LjIwMzIgODkuMzY5MSA2Ni43NTY5Qzg5LjU1MSA2Ni41MTk0IDg5LjcyMTMgNjYuMjY5NyA4OS44Nzg5IDY2LjAwNUM5MC4wNTAxIDY1LjczMDMgOTAuMjEyIDY1LjQ1MTggOTAuMzU5NCA2NS4xNjMyQzkxLjk5OTYgNjEuOTUwMiA5MiA1OC4xOTQ4IDkyIDUwLjY4NDZWMjguNDE1MUM5MiAyMS40NTgzIDkyLjAwMDcgMTcuOTc5MiA5MC4xMTMzIDE1LjM2MDRDODguMjI1NyAxMi43NDE2IDg0LjkyNDQgMTEuNjQyNSA3OC4zMjQyIDkuNDQyNDZMNjQuMzI0MiA0Ljc3NDQ5WiIgZmlsbD0idXJsKCNwYWludDJfcmFkaWFsXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTU2IDU0LjQxNTFDNTYgNDcuNDU3OSA1NiA0My45NzkzIDU0LjExMjQgNDEuMzYwNEM1Mi4yMjQ4IDM4Ljc0MTUgNDguOTI0NyAzNy42NDE1IDQyLjMyNDYgMzUuNDQxNEwyOC4zMjQ2IDMwLjc3NDhDMTYuMzEyIDI2Ljc3MDYgMTAuMzA1OCAyNC43Njg1IDYuMTUyOSAyNy43NjE3QzIgMzAuNzU1IDIgMzcuMDg2MSAyIDQ5Ljc0ODRWNjcuNTg0N0MyIDc0LjU0MTkgMiA3OC4wMjA2IDMuODg3NTggODAuNjM5NEM1Ljc3NTE2IDgzLjI1ODMgOS4wNzUyNSA4NC4zNTgzIDE1LjY3NTQgODYuNTU4NEwyOS42NzU0IDkxLjIyNTFDNDEuNjg4IDk1LjIyOTIgNDcuNjk0MiA5Ny4yMzEzIDUxLjg0NzEgOTQuMjM4MUM1NiA5MS4yNDQ4IDU2IDg0LjkxMzcgNTYgNzIuMjUxNFY1NC40MTUxWiIgZmlsbD0idXJsKCNwYWludDNfcmFkaWFsXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTU2IDU0LjQxNTFDNTYgNDcuNDU3OSA1NiA0My45NzkzIDU0LjExMjQgNDEuMzYwNEM1Mi4yMjQ4IDM4Ljc0MTUgNDguOTI0NyAzNy42NDE1IDQyLjMyNDYgMzUuNDQxNEwyOC4zMjQ2IDMwLjc3NDhDMTYuMzEyIDI2Ljc3MDYgMTAuMzA1OCAyNC43Njg1IDYuMTUyOSAyNy43NjE3QzIgMzAuNzU1IDIgMzcuMDg2MSAyIDQ5Ljc0ODRWNjcuNTg0N0MyIDc0LjU0MTkgMiA3OC4wMjA2IDMuODg3NTggODAuNjM5NEM1Ljc3NTE2IDgzLjI1ODMgOS4wNzUyNSA4NC4zNTgzIDE1LjY3NTQgODYuNTU4NEwyOS42NzU0IDkxLjIyNTFDNDEuNjg4IDk1LjIyOTIgNDcuNjk0MiA5Ny4yMzEzIDUxLjg0NzEgOTQuMjM4MUM1NiA5MS4yNDQ4IDU2IDg0LjkxMzcgNTYgNzIuMjUxNFY1NC40MTUxWiIgZmlsbD0idXJsKCNwYWludDRfbGluZWFyXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTkyIDUwLjY4NDZDOTIgNTguMTk0NyA5MS45OTk2IDYxLjk1MDEgOTAuMzU5NCA2NS4xNjMxQzkwLjIxMiA2NS40NTE3IDkwLjA1MDEgNjUuNzMwMiA4OS44Nzg5IDY2LjAwNDlDODkuNzIxMyA2Ni4yNjk2IDg5LjU1MSA2Ni41MTkzIDg5LjM2OTEgNjYuNzU2OEM4Ny41NzA5IDY5LjIwMzEgODQuNjI0MiA3MS4zNDIxIDc5LjU5NTcgNzQuOTgzNEw2MC45NzI3IDg4LjQ2NzhDNTQuODU3NyA5Mi44OTU5IDUxLjc5OTggOTUuMTEwNSA0OC4yMTY4IDk1LjY2MTFDNDQuNjM0IDk2LjIxMTYgNDEuMDUyNyA5NS4wMTcyIDMzLjg5MDYgOTIuNjI5OUwyNS4yMTU4IDg5LjczOTNMMjAgODhMMjAuMDAyIDg3Ljk5OUwxNi43ODIyIDg2LjkyNzdMMTUuMjIxNyA4Ni40MDcyQzguOTIzMzcgODQuMzA2NyA1LjczMDQ3IDgzLjE5NzcgMy44ODY3MiA4MC42Mzk2QzEuOTk5NjQgNzguMDIwOCAyIDc0LjU0MTYgMiA2Ny41ODVWNDkuNzQ5QzIgNDguNDMyMyAyLjAwMTE5IDQ3LjE4NDEgMi4wMDU4NiA0Ni4wMDFMNTYgNjEuNTAxTDkyIDM1LjAwMVY1MC42ODQ2WiIgZmlsbD0idXJsKCNwYWludDVfcmFkaWFsXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTM4LjA3NDIgMTUuMTAzNkMzMS4zMDMzIDEzLjA2NjggMjcuMjIxNyAxMi41NDk3IDI0LjE1MjMgMTQuNzYxOEMyMS4wNzkzIDE2Ljk3NjcgMjAuMjgxIDIxLjAxOTUgMjAuMDczMiAyOC4xMDI2QzIyLjQ2MzUgMjguODIxNiAyNS4xODg5IDI5LjczMDYgMjguMzIzMiAzMC43NzU0TDM3Ljk5OSAzNFYyMy43NDkxQzM3Ljk5OSAyMC40NTY5IDM4LjAwMTIgMTcuNTkyNSAzOC4wNzQyIDE1LjEwMzZaIiBmaWxsPSJ1cmwoI3BhaW50Nl9saW5lYXJfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNMzguMDc0MiAxNS4xMDM2QzMxLjMwMzMgMTMuMDY2OCAyNy4yMjE3IDEyLjU0OTcgMjQuMTUyMyAxNC43NjE4QzIxLjA3OTMgMTYuOTc2NyAyMC4yODEgMjEuMDE5NSAyMC4wNzMyIDI4LjEwMjZDMjIuNDYzNSAyOC44MjE2IDI1LjE4ODkgMjkuNzMwNiAyOC4zMjMyIDMwLjc3NTRMMzcuOTk5IDM0VjIzLjc0OTFDMzcuOTk5IDIwLjQ1NjkgMzguMDAxMiAxNy41OTI1IDM4LjA3NDIgMTUuMTAzNloiIGZpbGw9InVybCgjcGFpbnQ3X2xpbmVhcl80MzAzXzEyMzApIiBmaWxsLW9wYWNpdHk9IjAuNyIvPgo8cGF0aCBkPSJNMzguMDc0MiAxNS4xMDM1QzM4LjAwMTIgMTcuNTkyMiAzOCAyMC40NTYxIDM4IDIzLjc0OFY0MS41ODVDMzggNDguNTQxOSAzOC4wMDAyIDUyLjAyMDggMzkuODg3NyA1NC42Mzk2QzQxLjc3NTMgNTcuMjU4MyA0NS4wNzU4IDU4LjM1ODYgNTEuNjc1OCA2MC41NTg2TDU2IDYyQzY0LjAwMjcgNjQuNjY3NiA2OC4wMDQxIDY2LjAwMTQgNzAuODQgNjQuMTQwOEM3MS4wMTEyIDY0LjAyODQgNzEuMTc3NCA2My45MDg2IDcxLjMzODEgNjMuNzgxN0M3NCA2MS42Nzk4IDc0IDU3LjQ2MiA3NCA0OS4wMjYzVjQxLjQxNUM3NCAzNC40NTc5IDczLjk5OTkgMzAuOTc5MiA3Mi4xMTIzIDI4LjM2MDRDNzAuMjI0NyAyNS43NDE2IDY2LjkyNDMgMjQuNjQxNCA2MC4zMjQyIDIyLjQ0MTRMNDYuMzI0MiAxNy43NzQ0QzQzLjE5MDEgMTYuNzI5NyA0MC40NjQ0IDE1LjgyMjUgMzguMDc0MiAxNS4xMDM1WiIgZmlsbD0idXJsKCNwYWludDhfbGluZWFyXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTM4LjA3NDIgMTUuMTAzNUMzOC4wMDEyIDE3LjU5MjIgMzggMjAuNDU2MSAzOCAyMy43NDhWNDEuNTg1QzM4IDQ4LjU0MTkgMzguMDAwMiA1Mi4wMjA4IDM5Ljg4NzcgNTQuNjM5NkM0MS43NzUzIDU3LjI1ODMgNDUuMDc1OCA1OC4zNTg2IDUxLjY3NTggNjAuNTU4Nkw1NiA2MkM2NC4wMDI3IDY0LjY2NzYgNjguMDA0MSA2Ni4wMDE0IDcwLjg0IDY0LjE0MDhDNzEuMDExMiA2NC4wMjg0IDcxLjE3NzQgNjMuOTA4NiA3MS4zMzgxIDYzLjc4MTdDNzQgNjEuNjc5OCA3NCA1Ny40NjIgNzQgNDkuMDI2M1Y0MS40MTVDNzQgMzQuNDU3OSA3My45OTk5IDMwLjk3OTIgNzIuMTEyMyAyOC4zNjA0QzcwLjIyNDcgMjUuNzQxNiA2Ni45MjQzIDI0LjY0MTQgNjAuMzI0MiAyMi40NDE0TDQ2LjMyNDIgMTcuNzc0NEM0My4xOTAxIDE2LjcyOTcgNDAuNDY0NCAxNS44MjI1IDM4LjA3NDIgMTUuMTAzNVoiIGZpbGw9InVybCgjcGFpbnQ5X3JhZGlhbF80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik0yMC4wNzQyIDI4LjEwMzVDMjAuMDAxMiAzMC41OTIyIDIwIDMzLjQ1NjEgMjAgMzYuNzQ4VjU0LjU4NUMyMCA2MS41NDIxIDIwLjAwMDEgNjUuMDIwOCAyMS44ODc3IDY3LjYzOTZDMjMuNzc1MyA3MC4yNTg0IDI3LjA3NTcgNzEuMzU4NiAzMy42NzU4IDczLjU1ODZMMzcuOTc1IDc0Ljk5MTdDNDYuMDAxNCA3Ny42NjcxIDUwLjAxNDYgNzkuMDA0OSA1Mi44NTUgNzcuMTMwOUM1My4wMTU5IDc3LjAyNDcgNTMuMTcyNCA3Ni45MTE5IDUzLjMyNCA3Ni43OTI4QzU2IDc0LjY5MDkgNTYgNzAuNDYwNiA1NiA2MlY1NC40MTVDNTYgNDcuNDU3OSA1NS45OTk5IDQzLjk3OTIgNTQuMTEyMyA0MS4zNjA0QzUyLjIyNDcgMzguNzQxNiA0OC45MjQzIDM3LjY0MTQgNDIuMzI0MiAzNS40NDE0TDI4LjMyNDIgMzAuNzc0NEMyNS4xOTAxIDI5LjcyOTcgMjIuNDY0NCAyOC44MjI1IDIwLjA3NDIgMjguMTAzNVoiIGZpbGw9InVybCgjcGFpbnQxMF9saW5lYXJfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNMzggNDEuNTg1QzM4IDQ4LjU0MjIgMzguMDAwMSA1Mi4wMjA4IDM5Ljg4NzcgNTQuNjM5N0M0MS43NzUzIDU3LjI1ODUgNDUuMDc1NiA1OC4zNTg1IDUxLjY3NTggNjAuNTU4Nkw1NiA2MlY1NC40MTVDNTYgNDcuNDU4MSA1NS45OTk4IDQzLjk3OTIgNTQuMTEyMyA0MS4zNjA0QzUyLjIyNDcgMzguNzQxNyA0OC45MjQyIDM3LjY0MTQgNDIuMzI0MiAzNS40NDE0TDM4IDM0VjQxLjU4NVoiIGZpbGw9InVybCgjcGFpbnQxMV9saW5lYXJfNDMwM18xMjMwKSIvPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzQzMDNfMTIzMCIgeDE9IjUzLjUiIHkxPSI3NyIgeDI9IjgwLjk5OTkiIHkyPSI5Ljk5OTk4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiMyNzY0RTciLz4KPHN0b3Agb2Zmc2V0PSIwLjMwNzQ3NSIgc3RvcC1jb2xvcj0iIzhCNTJGNCIvPgo8c3RvcCBvZmZzZXQ9IjAuNTQ0NjI3IiBzdG9wLWNvbG9yPSIjQkI0NUVBIi8+CjxzdG9wIG9mZnNldD0iMC44MDM4NjYiIHN0b3AtY29sb3I9IiNEQjU2QzYiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRjQ2MkFCIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQxX3JhZGlhbF80MzAzXzEyMzAiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTIuNSA0NSkgcm90YXRlKDQzLjgwNjUpIHNjYWxlKDMzLjk0ODUgMjEuNDY1MykiPgo8c3RvcCBvZmZzZXQ9IjAuNTQ5Mzk5IiBzdG9wLWNvbG9yPSIjNUIyQUI1Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0E5MzFEOCIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQyX3JhZGlhbF80MzAzXzEyMzAiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDQgMzQpIHJvdGF0ZSgxNy43MDA0KSBzY2FsZSg0OS4zMzU2IDI0LjU5NjQpIj4KPHN0b3Agb2Zmc2V0PSIwLjUyNzkyOSIgc3RvcC1jb2xvcj0iIzk1MjlDMiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNERDNDRTIiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50M19yYWRpYWxfNDMwM18xMjMwIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDYxLjM5MjIgODkuMzM3Mykgcm90YXRlKC0xMjQuODkpIHNjYWxlKDgyLjA5MzUgODIuMDkzNSkiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMjc2NEU3Ii8+CjxzdG9wIG9mZnNldD0iMC4yMjUyMjgiIHN0b3AtY29sb3I9IiMwMDk0RjAiLz4KPHN0b3Agb2Zmc2V0PSIwLjQ0MzQzNyIgc3RvcC1jb2xvcj0iIzE5QjJDRSIvPgo8c3RvcCBvZmZzZXQ9IjAuNjk5OSIgc3RvcC1jb2xvcj0iIzUyRDE3QyIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRkQ2MzgiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDRfbGluZWFyXzQzMDNfMTIzMCIgeDE9IjE5LjU0NDQiIHkxPSI4Mi43MDk2IiB4Mj0iNTMuODQ1MiIgeTI9IjgyLjcwOTYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzE2QkJEQSIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMC41MzUyNzkiIHN0b3AtY29sb3I9IiMwMDk0RjAiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjc2NEU3Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQ1X3JhZGlhbF80MzAzXzEyMzAiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCgyMyAxMi45OTk4IDguOTA4NzQgLTEzLjA0OTkgNDMgNjcuOTk5NSkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzFCNDRCMSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzNjdBRjIiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50Nl9saW5lYXJfNDMwM18xMjMwIiB4MT0iMzMuNSIgeTE9IjMyLjUiIHgyPSIzNCIgeTI9IjEzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNGRjlDNzAiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZEMzk0Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ3X2xpbmVhcl80MzAzXzEyMzAiIHgxPSIyOC41IiB5MT0iMjQuNSIgeDI9IjI2LjUiIHkyPSIzMyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRkZCMzU3IiBzdG9wLW9wYWNpdHk9IjAiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRjI0QTlEIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ4X2xpbmVhcl80MzAzXzEyMzAiIHgxPSI1OCIgeTE9IjIwIiB4Mj0iNTguNSIgeTI9IjY0LjUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0ZGQjM1NyIvPgo8c3RvcCBvZmZzZXQ9IjAuMzgwMjU5IiBzdG9wLWNvbG9yPSIjRkI2RjdCIi8+CjxzdG9wIG9mZnNldD0iMC42NTk3NzkiIHN0b3AtY29sb3I9IiNGMjRBOUQiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjREQzQ0UyIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQ5X3JhZGlhbF80MzAzXzEyMzAiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDAgNTQpIHJvdGF0ZSgxMi43MDIpIHNjYWxlKDI0LjA4OTUgMjQuMDg5NSkiPgo8c3RvcCBvZmZzZXQ9IjAuNTY3OTM4IiBzdG9wLWNvbG9yPSIjRDcyNTdEIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0Y0NjJBQiIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQxMF9saW5lYXJfNDMwM18xMjMwIiB4MT0iNTAuMDMiIHkxPSI3Ny4zNzA3IiB4Mj0iMjAiIHkyPSIyNS42ODY5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiMwRkFGRkYiLz4KPHN0b3Agb2Zmc2V0PSIwLjU0ODI4IiBzdG9wLWNvbG9yPSIjMkJEQUJFIi8+CjxzdG9wIG9mZnNldD0iMC43NjU5NDUiIHN0b3AtY29sb3I9IiM4OEUwNkMiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZENjM4Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQxMV9saW5lYXJfNDMwM18xMjMwIiB4MT0iMzYiIHkxPSI0NC41IiB4Mj0iNTMiIHkyPSI1MC41IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM3NkVCOTUiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM0JENUZGIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt="Copilot Studio" style="width:40px; height:40px; margin-bottom:6px;">
+            <div style="font-size:12px; font-weight:700; color:var(--cp-accent);">Copilot Studio</div>
+            <div style="font-size:10px; color:var(--cp-text-muted); margin-top:2px;">AI agents</div>
+          </div>
+
+          <div style="text-align:center; padding:14px 6px; border-radius:6px; background:var(--cp-surface-soft);">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCA5NiA5NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzQzMDNfMTIzMCkiPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDFfNDMwM18xMjMwKSI+CjxwYXRoIGQ9Ik0xNi45OTU2IDU5LjY4MTVMNTMuODMyNyAzMS45NjkyQzU3LjI5MDcgMjkuMzY3NyA2Mi4wNTE4IDI5LjM2NDIgNjUuNTEzNyAzMS45NjA2TDkwLjcxNyA1MC44NjI0Qzk1Ljg5ODQgNTQuNzQ4NCA5NS45MDQ4IDYyLjUxODIgOTAuNzI5OCA2Ni40MTI3TDU0LjE5NTIgOTMuOTA2N0M1MC41MjY4IDk2LjY2NzMgNDUuNDc0MSA5Ni42NjY3IDQxLjgwNjMgOTMuOTA1MUwxNi45OTIzIDc1LjIyMTZDMTEuODIzOSA3MS4zMzAxIDExLjgyNTUgNjMuNTcwOSAxNi45OTU2IDU5LjY4MTVaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNMTYuOTk1NiA1OS42ODE1TDUzLjgzMjcgMzEuOTY5MkM1Ny4yOTA3IDI5LjM2NzcgNjIuMDUxOCAyOS4zNjQyIDY1LjUxMzcgMzEuOTYwNkw5MC43MTcgNTAuODYyNEM5NS44OTg0IDU0Ljc0ODQgOTUuOTA0OCA2Mi41MTgyIDkwLjcyOTggNjYuNDEyN0w1NC4xOTUyIDkzLjkwNjdDNTAuNTI2OCA5Ni42NjczIDQ1LjQ3NDEgOTYuNjY2NyA0MS44MDYzIDkzLjkwNTFMMTYuOTkyMyA3NS4yMjE2QzExLjgyMzkgNzEuMzMwMSAxMS44MjU1IDYzLjU3MDkgMTYuOTk1NiA1OS42ODE1WiIgZmlsbD0idXJsKCNwYWludDFfcmFkaWFsXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTE2LjkyMTEgNTkuNjcyN0wyMC43NzA4IDU2Ljc1MjJMNjIuMTQ4NCA4Ny45Mjk3TDU0LjE5NDYgOTMuOTEwN0M1MC41MjYyIDk2LjY2OTIgNDUuNDc1MyA5Ni42Njc2IDQxLjgwODcgOTMuOTA2OUwxNi45NDkyIDc1LjE4OTFDMTEuNzkzOCA3MS4zMDc0IDExLjc3OTggNjMuNTczIDE2LjkyMTEgNTkuNjcyN1oiIGZpbGw9InVybCgjcGFpbnQyX2xpbmVhcl80MzAzXzEyMzApIiBmaWxsLW9wYWNpdHk9IjAuNiIvPgo8cGF0aCBkPSJNMTYuOTIxMSA1OS42NzI3TDIwLjc3MDggNTYuNzUyMkw2Mi4xNDg0IDg3LjkyOTdMNTQuMTk0NiA5My45MTA3QzUwLjUyNjIgOTYuNjY5MiA0NS40NzUzIDk2LjY2NzYgNDEuODA4NyA5My45MDY5TDE2Ljk0OTIgNzUuMTg5MUMxMS43OTM4IDcxLjMwNzQgMTEuNzc5OCA2My41NzMgMTYuOTIxMSA1OS42NzI3WiIgZmlsbD0idXJsKCNwYWludDNfcmFkaWFsXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTUuMjk2MTUgMjkuNTkzMkw0MS44MDQzIDIuMDk3NEM0NS40NzI5IC0wLjY2NTUzOSA1MC41Mjc0IC0wLjY2NTg2NCA1NC4xOTYzIDIuMDk2NjFMNzkuMDA3OSAyMC43NzgyQzg0LjE3NjMgMjQuNjY5NyA4NC4xNzQ3IDMyLjQyOSA3OS4wMDQ2IDM2LjMxODNMNDIuMTY5OCA2NC4wMjlDMzguNzEwNiA2Ni42MzEzIDMzLjk0NzkgNjYuNjMzOSAzMC40ODU5IDY0LjAzNTVMNS4zMDkwNSA0NS4xMzkxQzAuMTMxNTAyIDQxLjI1MzEgMC4xMjUwNiAzMy40ODc4IDUuMjk2MTUgMjkuNTkzMloiIGZpbGw9InVybCgjcGFpbnQ0X2xpbmVhcl80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik01LjI5NjE1IDI5LjU5MzJMNDEuODA0MyAyLjA5NzRDNDUuNDcyOSAtMC42NjU1MzkgNTAuNTI3NCAtMC42NjU4NjQgNTQuMTk2MyAyLjA5NjYxTDc5LjAwNzkgMjAuNzc4MkM4NC4xNzYzIDI0LjY2OTcgODQuMTc0NyAzMi40MjkgNzkuMDA0NiAzNi4zMTgzTDQyLjE2OTggNjQuMDI5QzM4LjcxMDYgNjYuNjMxMyAzMy45NDc5IDY2LjYzMzkgMzAuNDg1OSA2NC4wMzU1TDUuMzA5MDUgNDUuMTM5MUMwLjEzMTUwMiA0MS4yNTMxIDAuMTI1MDYgMzMuNDg3OCA1LjI5NjE1IDI5LjU5MzJaIiBmaWxsPSJ1cmwoI3BhaW50NV9yYWRpYWxfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNNS4yOTYxNSAyOS41OTMyTDQxLjgwNDMgMi4wOTc0QzQ1LjQ3MjkgLTAuNjY1NTM5IDUwLjUyNzQgLTAuNjY1ODY0IDU0LjE5NjMgMi4wOTY2MUw3OS4wMDc5IDIwLjc3ODJDODQuMTc2MyAyNC42Njk3IDg0LjE3NDcgMzIuNDI5IDc5LjAwNDYgMzYuMzE4M0w0Mi4xNjk4IDY0LjAyOUMzOC43MTA2IDY2LjYzMTMgMzMuOTQ3OSA2Ni42MzM5IDMwLjQ4NTkgNjQuMDM1NUw1LjMwOTA1IDQ1LjEzOTFDMC4xMzE1MDIgNDEuMjUzMSAwLjEyNTA2IDMzLjQ4NzggNS4yOTYxNSAyOS41OTMyWiIgZmlsbD0idXJsKCNwYWludDZfbGluZWFyXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTMzLjg5ODkgOC4xMjg0TDQxLjc5OCAyLjEzNkM0NS40Njc1IC0wLjY0Nzc1OSA1MC41MzkxIC0wLjY1NjkyNSA1NC4yMTg3IDIuMTEzNTVMNzkuMDUwOCAyMC44MTA3Qzg0LjIwNjIgMjQuNjkyNCA4NC4yMjAyIDMyLjQyNjkgNzkuMDc4OSAzNi4zMjcyTDc1LjIyOTIgMzkuMjQ3N0wzMy44OTg5IDguMTI4NFoiIGZpbGw9InVybCgjcGFpbnQ3X2xpbmVhcl80MzAzXzEyMzApIiBmaWxsLW9wYWNpdHk9IjAuNiIvPgo8cGF0aCBkPSJNMzMuODk4OSA4LjEyODRMNDEuNzk4IDIuMTM2QzQ1LjQ2NzUgLTAuNjQ3NzU5IDUwLjUzOTEgLTAuNjU2OTI1IDU0LjIxODcgMi4xMTM1NUw3OS4wNTA4IDIwLjgxMDdDODQuMjA2MiAyNC42OTI0IDg0LjIyMDIgMzIuNDI2OSA3OS4wNzg5IDM2LjMyNzJMNzUuMjI5MiAzOS4yNDc3TDMzLjg5ODkgOC4xMjg0WiIgZmlsbD0idXJsKCNwYWludDhfcmFkaWFsXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTQzLjE1NTcgNjUuNjY1NUw4Mi4wMjM4IDQ5Ljk2ODhDODUuMDQ5OCA0OC43NDY3IDg4LjQ5NDYgNDkuMTk2NSA5MS4xMDU0IDUxLjE1NDZMNjUuNTU4NiAzMS45OTQ1QzYxLjkwMzUgMjkuMjUzMiA1Ny4wODA4IDI4LjYyMzQgNTIuODQ0NCAzMC4zMzQzTDEzLjk3NjMgNDYuMDMxQzEwLjk1MDIgNDcuMjUzMSA3LjUwNTQ1IDQ2LjgwMzMgNC44OTQ2OCA0NC44NDUyTDMwLjQ0MTUgNjQuMDA1M0MzNC4wOTY2IDY2Ljc0NjYgMzguOTE5MyA2Ny4zNzY0IDQzLjE1NTcgNjUuNjY1NVoiIGZpbGw9InVybCgjcGFpbnQ5X2xpbmVhcl80MzAzXzEyMzApIi8+CjwvZz4KPC9nPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzQzMDNfMTIzMCIgeDE9IjQ1LjU2OSIgeTE9Ijk4LjU2ODciIHgyPSI3Mi43OTg0IiB5Mj0iNDAuMjIwMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjNjg2NEY2Ii8+CjxzdG9wIG9mZnNldD0iMC41Mjg3ODEiIHN0b3AtY29sb3I9IiM0QTQzQ0IiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNUIyQUI1Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQxX3JhZGlhbF80MzAzXzEyMzAiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCg1LjA4NjQ0IDE5LjU0ODIgLTYxLjAzNzIgMTkuNjU2NSA2Ny43MDcyIDUxLjc1NTkpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiMzMTJBOUEiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNEE0M0NCIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDJfbGluZWFyXzQzMDNfMTIzMCIgeDE9IjU2LjQ5ODYiIHkxPSI2MS42MDcyIiB4Mj0iMTIuMDcxNyIgeTI9IjcwLjExNDUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0EzQTNGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0EzQTNGRiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50M19yYWRpYWxfNDMwM18xMjMwIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDIzLjIyOTkgNTYuNzUyMikgcm90YXRlKDM0LjY2MTQpIHNjYWxlKDI2LjQ2NTYgMTMuNDM1NikiPgo8c3RvcCBzdG9wLWNvbG9yPSIjNEE0M0NCIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzY4NjRGNiIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ0X2xpbmVhcl80MzAzXzEyMzAiIHgxPSI3MS42NzE5IiB5MT0iNS41MTk0NiIgeDI9IjguNDQxMjYiIHkyPSI0Ny4zOTQxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNBQzgwRkYiLz4KPHN0b3Agb2Zmc2V0PSIwLjY2MDEwMSIgc3RvcC1jb2xvcj0iIzdCN0JGRiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM1NzUwRTIiLz4KPC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJwYWludDVfcmFkaWFsXzQzMDNfMTIzMCIgY3g9IjAiIGN5PSIwIiByPSIxIiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KC0zLjIzNjgyIC0xNC40MDM5IDQ1LjE3OTQgLTEyLjU2NTYgMzEuMDY3NSA0Mi4xODYyKSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMUI0NEIxIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdCN0JGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ2X2xpbmVhcl80MzAzXzEyMzAiIHgxPSIyMi4yODE4IiB5MT0iMTkuMDM3MSIgeDI9IjcuNDA4NzMiIHkyPSI0OS4yNDExIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM3QjdCRkYiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMDUyQ0IiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDdfbGluZWFyXzQzMDNfMTIzMCIgeDE9IjM5LjE2ODkiIHkxPSIzMS45ODkyIiB4Mj0iODEuNzE5OSIgeTI9IjE4LjM4NDkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0JBQkFGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0JBQkFGRiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50OF9yYWRpYWxfNDMwM18xMjMwIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDY1LjY4ODYgNDIuODEyKSByb3RhdGUoLTEyNS42NTIpIHNjYWxlKDI0Ljk3MTIgMTguNzgzKSI+CjxzdG9wIHN0b3AtY29sb3I9IiM1NzUwRTIiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOEY4RkZGIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDlfbGluZWFyXzQzMDNfMTIzMCIgeDE9IjIxIiB5MT0iNjkuNDk5OSIgeDI9IjcwLjcyMjEiIHkyPSIyOS42NDMzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM1OEFBRkUiLz4KPHN0b3Agb2Zmc2V0PSIwLjI4MzI5IiBzdG9wLWNvbG9yPSIjOEY4RkZGIi8+CjxzdG9wIG9mZnNldD0iMC42NzE1NTQiIHN0b3AtY29sb3I9IiNBM0EzRkYiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQ0VCMEZGIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxjbGlwUGF0aCBpZD0iY2xpcDBfNDMwM18xMjMwIj4KPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8Y2xpcFBhdGggaWQ9ImNsaXAxXzQzMDNfMTIzMCI+CjxyZWN0IHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" alt="Power Pages" style="width:40px; height:40px; margin-bottom:6px;">
+            <div style="font-size:12px; font-weight:600; color:var(--cp-text);">Power Pages</div>
+            <div style="font-size:10px; color:var(--cp-text-muted); margin-top:2px;">External websites</div>
+          </div>
+
+        </div>
+
+        <!-- Dataverse Foundation Bar -->
+        <div style="background:linear-gradient(90deg, #1B6B38 0%, #28864A 100%); border-radius:8px 8px 0 0; padding:18px 24px; margin:0 -24px; display:flex; flex-direction:column; align-items:center; gap:14px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCA5NiA5NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzQzMDNfMTIzMCkiPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDFfNDMwM18xMjMwKSI+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMl80MzAzXzEyMzApIj4KPHBhdGggZD0iTTEzLjg3NzYgMjEuODI0MkMyOS4xMDMzIDguMTM3OTEgNDkuNzUwMSA4LjE4NjEgNjIuOTU1IDE4LjkxMzRDNzQuOTgxNiAyOC42ODM2IDc3LjQ2OTcgNDQuMzE1OSA3MC44NTEgNTUuNzgwMUM2NC4yMzIxIDY3LjI0NDMgNTIuNTI3NyA3MC4xNDU1IDM5LjUwMTEgNjIuNjI0N0wzMS43Mjg2IDc2LjA4N0wzMS43MjM0IDc2LjA4NjJDMjcuNDE4MSA4My41MzI0IDE3Ljg5MzcgODYuMDgyOCAxMC40NDM3IDgxLjc4MTdDNy40NTM5NCA4MC4wNTU2IDUuMjUzMjIgNzcuNDg3OSAzLjk2NjY1IDc0LjU1MUwzLjk2MDk2IDc0LjU1MTFDLTQuMDc4MzIgNTUuNzgwNCAwLjIwMDc0NSAzNC4xMTg0IDEzLjg3NzYgMjEuODI0MloiIGZpbGw9InVybCgjcGFpbnQwX3JhZGlhbF80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik0xMy44Nzc2IDIxLjgyNDJDMjkuMTAzMyA4LjEzNzkxIDQ5Ljc1MDEgOC4xODYxIDYyLjk1NSAxOC45MTM0Qzc0Ljk4MTYgMjguNjgzNiA3Ny40Njk3IDQ0LjMxNTkgNzAuODUxIDU1Ljc4MDFDNjQuMjMyMSA2Ny4yNDQzIDUyLjUyNzcgNzAuMTQ1NSAzOS41MDExIDYyLjYyNDdMMzEuNzI4NiA3Ni4wODdMMzEuNzIzNCA3Ni4wODYyQzI3LjQxODEgODMuNTMyNCAxNy44OTM3IDg2LjA4MjggMTAuNDQzNyA4MS43ODE3QzcuNDUzOTQgODAuMDU1NiA1LjI1MzIyIDc3LjQ4NzkgMy45NjY2NSA3NC41NTFMMy45NjA5NiA3NC41NTExQy00LjA3ODMyIDU1Ljc4MDQgMC4yMDA3NDUgMzQuMTE4NCAxMy44Nzc2IDIxLjgyNDJaIiBmaWxsPSJ1cmwoI3BhaW50MV9yYWRpYWxfNDMwM18xMjMwKSIgZmlsbC1vcGFjaXR5PSIwLjgiLz4KPHBhdGggZD0iTTg1LjQzMjcgMTQuMjIzMUM4OC40NTI4IDE1Ljk2NjggOTAuNjY4NiAxOC41NjkgOTEuOTQ5NCAyMS41NDMzTDkxLjk1MzMgMjEuNTQ0NEM5OS45NDA2IDQwLjI5NDMgOTUuNjUzMyA2MS45MDY4IDgxLjk5ODMgNzQuMTgxNEM2Ni43NzI2IDg3Ljg2NzcgNDYuMTI1NyA4Ny44MTk2IDMyLjkyMDkgNzcuMDkyM0MyMC44OTQ1IDY3LjMyMjEgMTguNDA2MiA1MS42ODk3IDI1LjAyNDkgNDAuMjI1NkMzMS42NDM4IDI4Ljc2MTQgNDMuMzQ4MiAyNS44NjAxIDU2LjM3NDggMzMuMzgxTDY0LjE0MzQgMTkuOTI1NUw2NC4xNDgyIDE5LjkyNDlDNjguNDUxNiAxMi40NzM2IDc3Ljk4MDUgOS45MjA4NCA4NS40MzI3IDE0LjIyMzFaIiBmaWxsPSJ1cmwoI3BhaW50Ml9yYWRpYWxfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNODUuNDMyNyAxNC4yMjMxQzg4LjQ1MjggMTUuOTY2OCA5MC42Njg2IDE4LjU2OSA5MS45NDk0IDIxLjU0MzNMOTEuOTUzMyAyMS41NDQ0Qzk5Ljk0MDYgNDAuMjk0MyA5NS42NTMzIDYxLjkwNjggODEuOTk4MyA3NC4xODE0QzY2Ljc3MjYgODcuODY3NyA0Ni4xMjU3IDg3LjgxOTYgMzIuOTIwOSA3Ny4wOTIzQzIwLjg5NDUgNjcuMzIyMSAxOC40MDYyIDUxLjY4OTcgMjUuMDI0OSA0MC4yMjU2QzMxLjY0MzggMjguNzYxNCA0My4zNDgyIDI1Ljg2MDEgNTYuMzc0OCAzMy4zODFMNjQuMTQzNCAxOS45MjU1TDY0LjE0ODIgMTkuOTI0OUM2OC40NTE2IDEyLjQ3MzYgNzcuOTgwNSA5LjkyMDg0IDg1LjQzMjcgMTQuMjIzMVoiIGZpbGw9InVybCgjcGFpbnQzX3JhZGlhbF80MzAzXzEyMzApIiBmaWxsLW9wYWNpdHk9IjAuOSIvPgo8cGF0aCBkPSJNMzkuNTA0MSA2Mi42MjYxQzUyLjUzMDcgNzAuMTQ2OSA2NC4yMzUyIDY3LjI0NTYgNzAuODU0MSA1NS43ODE0Qzc3LjI0ODggNDQuNzA1NSA3NS4xNDI2IDI5LjczODkgNjQuMTQ3IDE5LjkyNzFMNTYuMzc5MSAzMy4zODE0TDM5LjUwNDEgNjIuNjI2MVoiIGZpbGw9InVybCgjcGFpbnQ0X3JhZGlhbF80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik01Ni4zNzk0IDMzLjM4MTVDNDMuMzUyOCAyNS44NjA3IDMxLjY0ODIgMjguNzYyIDI1LjAyOTQgNDAuMjI2MkMxOC42MzQ3IDUxLjMwMjEgMjAuNzQwOSA2Ni4yNjg3IDMxLjczNjQgNzYuMDgwNkwzOS41MDQzIDYyLjYyNjJMNTYuMzc5NCAzMy4zODE1WiIgZmlsbD0idXJsKCNwYWludDVfcmFkaWFsXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTMzLjMyMTUgNTYuNDQ1M0MzNy45ODM3IDY0LjUyMDQgNDguMzA5NCA2Ny4yODcyIDU2LjM4NDYgNjIuNjI1QzY0LjQ1OTggNTcuOTYyOCA2Ny4yMjY2IDQ3LjYzNzEgNjIuNTY0MyAzOS41NjE5QzU3LjkwMjEgMzEuNDg2NyA0Ny41NzY0IDI4LjcyIDM5LjUwMTMgMzMuMzgyMkMzMS40MjYxIDM4LjA0NDQgMjguNjU5MyA0OC4zNzAxIDMzLjMyMTUgNTYuNDQ1M1oiIGZpbGw9InVybCgjcGFpbnQ2X3JhZGlhbF80MzAzXzEyMzApIi8+CjwvZz4KPC9nPgo8L2c+CjxkZWZzPgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50MF9yYWRpYWxfNDMwM18xMjMwIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDQ2LjAwMDEgNDkuNDk5Nikgcm90YXRlKC0xNDguNzE3KSBzY2FsZSg0Ni4yMTk1IDQ3LjUzNTkpIj4KPHN0b3Agb2Zmc2V0PSIwLjQ2NTA4OCIgc3RvcC1jb2xvcj0iIzA5NDQyQSIvPgo8c3RvcCBvZmZzZXQ9IjAuNzAwODgiIHN0b3AtY29sb3I9IiMxMzZDNkMiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjI5MThCIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQxX3JhZGlhbF80MzAzXzEyMzAiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAuMDAwMSAzMi40OTk2KSByb3RhdGUoMTIzLjU3KSBzY2FsZSg2Ni4wMDk1IDQ2LjU0OTgpIj4KPHN0b3Agb2Zmc2V0PSIwLjcxODcwNSIgc3RvcC1jb2xvcj0iIzFBN0Y3QyIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE2QkJEQSIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50Ml9yYWRpYWxfNDMwM18xMjMwIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDUwLjQ5OTkgNDQuNTAwMSkgcm90YXRlKDMwLjc1KSBzY2FsZSg0NS45NjE4IDQ0LjUwOTUpIj4KPHN0b3Agb2Zmc2V0PSIwLjM1ODA5NyIgc3RvcC1jb2xvcj0iIzEzNkM2QyIvPgo8c3RvcCBvZmZzZXQ9IjAuNzg5NDc0IiBzdG9wLWNvbG9yPSIjNDJCODcwIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc2RDQ1RSIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50M19yYWRpYWxfNDMwM18xMjMwIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoNDIuNSAtMzYuMDAwMiAzMS4xODI0IDM2LjgxMjcgNDkuNDk5OCA1NS41MDAxKSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBvZmZzZXQ9IjAuNTgzMTY2IiBzdG9wLWNvbG9yPSIjNzZENDVFIiBzdG9wLW9wYWNpdHk9IjAiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQzhGNUI3Ii8+CjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQ0X3JhZGlhbF80MzAzXzEyMzAiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDcuNSA0OCkgcm90YXRlKC01OC45MDQyKSBzY2FsZSgzMi42ODk4KSI+CjxzdG9wIG9mZnNldD0iMC40ODYyNjYiIHN0b3AtY29sb3I9IiMyMjkxOEIiLz4KPHN0b3Agb2Zmc2V0PSIwLjcyOTU5OSIgc3RvcC1jb2xvcj0iIzQyQjg3MCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0M0U1Q0EiLz4KPC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJwYWludDVfcmFkaWFsXzQzMDNfMTIzMCIgY3g9IjAiIGN5PSIwIiByPSIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSg0Ny4zODMzIDQ5LjAwNzcpIHJvdGF0ZSgxMTkuODU5KSBzY2FsZSgzMS4xMzI4IDI5LjQwMzIpIj4KPHN0b3Agb2Zmc2V0PSIwLjQ1OTU1MyIgc3RvcC1jb2xvcj0iIzA4NDk0RSIvPgo8c3RvcCBvZmZzZXQ9IjAuNzQyMjQyIiBzdG9wLWNvbG9yPSIjMUE3RjdDIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzMwOUM2MSIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50Nl9yYWRpYWxfNDMwM18xMjMwIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDUyLjUgNDApIHJvdGF0ZSgxMjAuNzg0KSBzY2FsZSgyNy4zNTQyKSI+CjxzdG9wIHN0b3AtY29sb3I9IiNDOEY1QjciLz4KPHN0b3Agb2Zmc2V0PSIwLjI0NTgzIiBzdG9wLWNvbG9yPSIjOThGMEIwIi8+CjxzdG9wIG9mZnNldD0iMC42NDM5NjEiIHN0b3AtY29sb3I9IiM1MkQxN0MiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTE5RkM1Ii8+CjwvcmFkaWFsR3JhZGllbnQ+CjxjbGlwUGF0aCBpZD0iY2xpcDBfNDMwM18xMjMwIj4KPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8Y2xpcFBhdGggaWQ9ImNsaXAxXzQzMDNfMTIzMCI+CjxyZWN0IHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPGNsaXBQYXRoIGlkPSJjbGlwMl80MzAzXzEyMzAiPgo8cmVjdCB3aWR0aD0iOTUuOTk5OCIgaGVpZ2h0PSI5NiIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" alt="Dataverse" style="width:28px; height:28px;">
+            <div style="font-size:16px; font-weight:700; color:#fff;">Microsoft Dataverse</div>
+          </div>
+          <div style="display:flex; gap:24px;">
+            <div style="display:flex; align-items:center; gap:8px; padding:8px 16px; background:rgba(255,255,255,0.12); border-radius:6px; border:1px solid rgba(255,255,255,0.25);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+              <div style="font-size:12px; color:#fff; font-weight:600;">1000+ Data Connectors</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; padding:8px 16px; background:rgba(255,255,255,0.12); border-radius:6px; border:1px solid rgba(255,255,255,0.25);">
+              <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCA5NiA5NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzQzMDNfMTIzMCkiPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDFfNDMwM18xMjMwKSI+CjxwYXRoIGQ9Ik00NS4xNjQgNC42NzY5NEM0Mi4yNjk3IDMuMDE4NzQgMzguNzEzMyAzLjAxODc0IDM1LjgxOSA0LjY3Njk0TDEzLjAwMDQgMTcuNzUwMUMxMS4xMzQyIDE4LjgxOTMgOS45ODMwNCAyMC44MDU1IDkuOTgzMDQgMjIuOTU2MlYyOC4xNjhDOS45ODMwNCAzMC4zMTg4IDguODMxODggMzIuMzA1IDYuOTY1NzIgMzMuMzc0MUw1LjAxNzMyIDM0LjQ5MDRDMy4xNTExNiAzNS41NTk2IDIgMzcuNTQ1OCAyIDM5LjY5NjVWNjAuMDgxNUMyIDYyLjIzOTkgMy4xNTkzMSA2NC4yMzE5IDUuMDM1OTUgNjUuMjk4MkwzNi4wNDkgODIuOTE5MkM0MS4zODIyIDg1Ljk0OTQgNDguMDAxMSA4Mi4wOTczIDQ4LjAwMSA3NS45NjM0TDQ4IDkuNTcwMjFDNDggNy41NDg3MSA0Ni45MTggNS42ODE4NSA0NS4xNjQgNC42NzY5NFoiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik00NS4xNjQgNC42NzY5NEM0Mi4yNjk3IDMuMDE4NzQgMzguNzEzMyAzLjAxODc0IDM1LjgxOSA0LjY3Njk0TDEzLjAwMDQgMTcuNzUwMUMxMS4xMzQyIDE4LjgxOTMgOS45ODMwNCAyMC44MDU1IDkuOTgzMDQgMjIuOTU2MlYyOC4xNjhDOS45ODMwNCAzMC4zMTg4IDguODMxODggMzIuMzA1IDYuOTY1NzIgMzMuMzc0MUw1LjAxNzMyIDM0LjQ5MDRDMy4xNTExNiAzNS41NTk2IDIgMzcuNTQ1OCAyIDM5LjY5NjVWNjAuMDgxNUMyIDYyLjIzOTkgMy4xNTkzMSA2NC4yMzE5IDUuMDM1OTUgNjUuMjk4MkwzNi4wNDkgODIuOTE5MkM0MS4zODIyIDg1Ljk0OTQgNDguMDAxMSA4Mi4wOTczIDQ4LjAwMSA3NS45NjM0TDQ4IDkuNTcwMjFDNDggNy41NDg3MSA0Ni45MTggNS42ODE4NSA0NS4xNjQgNC42NzY5NFoiIGZpbGw9InVybCgjcGFpbnQxX2xpbmVhcl80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik00NS4xNjQgNC42NzY5NEM0Mi4yNjk3IDMuMDE4NzQgMzguNzEzMyAzLjAxODc0IDM1LjgxOSA0LjY3Njk0TDEzLjAwMDQgMTcuNzUwMUMxMS4xMzQyIDE4LjgxOTMgOS45ODMwNCAyMC44MDU1IDkuOTgzMDQgMjIuOTU2MlYyOC4xNjhDOS45ODMwNCAzMC4zMTg4IDguODMxODggMzIuMzA1IDYuOTY1NzIgMzMuMzc0MUw1LjAxNzMyIDM0LjQ5MDRDMy4xNTExNiAzNS41NTk2IDIgMzcuNTQ1OCAyIDM5LjY5NjVWNjAuMDgxNUMyIDYyLjIzOTkgMy4xNTkzMSA2NC4yMzE5IDUuMDM1OTUgNjUuMjk4MkwzNi4wNDkgODIuOTE5MkM0MS4zODIyIDg1Ljk0OTQgNDguMDAxMSA4Mi4wOTczIDQ4LjAwMSA3NS45NjM0TDQ4IDkuNTcwMjFDNDggNy41NDg3MSA0Ni45MTggNS42ODE4NSA0NS4xNjQgNC42NzY5NFoiIGZpbGw9InVybCgjcGFpbnQyX3JhZGlhbF80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik00OC4wMDAxIDM5LjcyMzRDNDguMDAwMSA0MS44ODI0IDQ2Ljg0MDEgNDMuODc0OSA0NC45NjI2IDQ0Ljk0MUwyMS4wNDQ3IDU4LjUyMTNDMTkuMTYzNCA1OS41ODk1IDE4LjAwMjggNjEuNTg3NyAxOC4wMDcyIDYzLjc1MTFMMTguMDM1MyA3Ny42NTgzQzE4LjAzOTYgNzkuODA0NyAxOS4xOTAyIDgxLjc4NTMgMjEuMDUyNiA4Mi44NTIzTDM1Ljg0OTggOTEuMzI5OUMzOC43MzY0IDkyLjk4MzcgNDIuMjgzMiA5Mi45ODQxIDQ1LjE3MDEgOTEuMzMwOEM0Ni45MjA0IDkwLjMyODUgNDguMDAwMSA4OC40NjU5IDQ4LjAwMDEgODYuNDQ5VjMwVjM5LjcyMzRaIiBmaWxsPSJ1cmwoI3BhaW50M19saW5lYXJfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNNDguMDAwMSAzOS43MjM0QzQ4LjAwMDEgNDEuODgyNCA0Ni44NDAxIDQzLjg3NDkgNDQuOTYyNiA0NC45NDFMMjEuMDQ0NyA1OC41MjEzQzE5LjE2MzQgNTkuNTg5NSAxOC4wMDI4IDYxLjU4NzcgMTguMDA3MiA2My43NTExTDE4LjAzNTMgNzcuNjU4M0MxOC4wMzk2IDc5LjgwNDcgMTkuMTkwMiA4MS43ODUzIDIxLjA1MjYgODIuODUyM0wzNS44NDk4IDkxLjMyOTlDMzguNzM2NCA5Mi45ODM3IDQyLjI4MzIgOTIuOTg0MSA0NS4xNzAxIDkxLjMzMDhDNDYuOTIwNCA5MC4zMjg1IDQ4LjAwMDEgODguNDY1OSA0OC4wMDAxIDg2LjQ0OVYzMFYzOS43MjM0WiIgZmlsbD0idXJsKCNwYWludDRfbGluZWFyXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTg2LjAxNzEgMjIuOTU2MkM4Ni4wMTcxIDIwLjgwNTUgODQuODY1OSAxOC44MTkzIDgyLjk5OTggMTcuNzUwMUw2MC4xODEgNC42NzY5MkM1Ny4yODY4IDMuMDE4NzMgNTMuNzMwNCAzLjAxODc0IDUwLjgzNjIgNC42NzY5MkM0OS4wODIxIDUuNjgxODQgNDguMDAwMSA3LjU0ODcyIDQ4LjAwMDEgOS41NzAyNFY3Mi42OTgzTDUyLjUyNTkgNzUuMjkxMkM1NC4zNzM1IDc2LjM0OTcgNTYuNjQzNyA3Ni4zNDk3IDU4LjQ5MTMgNzUuMjkxMkw4Mi45OTk4IDYxLjI0OTlDODQuODY1OSA2MC4xODA3IDg2LjAxNzEgNTguMTk0NSA4Ni4wMTcxIDU2LjA0MzhWMjIuOTU2MloiIGZpbGw9InVybCgjcGFpbnQ1X2xpbmVhcl80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik04Ni4wMTcxIDIyLjk1NjJDODYuMDE3MSAyMC44MDU1IDg0Ljg2NTkgMTguODE5MyA4Mi45OTk4IDE3Ljc1MDFMNjAuMTgxIDQuNjc2OTJDNTcuMjg2OCAzLjAxODczIDUzLjczMDQgMy4wMTg3NCA1MC44MzYyIDQuNjc2OTJDNDkuMDgyMSA1LjY4MTg0IDQ4LjAwMDEgNy41NDg3MiA0OC4wMDAxIDkuNTcwMjRWNzIuNjk4M0w1Mi41MjU5IDc1LjI5MTJDNTQuMzczNSA3Ni4zNDk3IDU2LjY0MzcgNzYuMzQ5NyA1OC40OTEzIDc1LjI5MTJMODIuOTk5OCA2MS4yNDk5Qzg0Ljg2NTkgNjAuMTgwNyA4Ni4wMTcxIDU4LjE5NDUgODYuMDE3MSA1Ni4wNDM4VjIyLjk1NjJaIiBmaWxsPSJ1cmwoI3BhaW50Nl9yYWRpYWxfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNNjguMDE3NSAyNC43NTAzQzY5Ljg2NSAyMy42OTE4IDcyLjEzNTIgMjMuNjkxOCA3My45ODI4IDI0Ljc1MDNMOTAuOTgyOCAzNC40ODk5QzkyLjg0OSAzNS41NTkxIDk0LjAwMDEgMzcuNTQ1MyA5NC4wMDAxIDM5LjY5NlY2MC4wOTUzQzk0LjAwMDEgNjIuMjQ2MSA5Mi44NDkgNjQuMjMyMyA5MC45ODI4IDY1LjMwMTRMNzEuMDAwMSA3Ni43NDk4TDQ4LjAwMDEgNjMuNTcyOFYzOS42OTZDNDguMDAwMSAzNy41NDUzIDQ5LjE1MTMgMzUuNTU5MSA1MS4wMTc0IDM0LjQ4OTlMNjguMDE3NSAyNC43NTAzWiIgZmlsbD0idXJsKCNwYWludDdfbGluZWFyXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTY4LjAxNzUgMjQuNzUwM0M2OS44NjUgMjMuNjkxOCA3Mi4xMzUyIDIzLjY5MTggNzMuOTgyOCAyNC43NTAzTDkwLjk4MjggMzQuNDg5OUM5Mi44NDkgMzUuNTU5MSA5NC4wMDAxIDM3LjU0NTMgOTQuMDAwMSAzOS42OTZWNjAuMDk1M0M5NC4wMDAxIDYyLjI0NjEgOTIuODQ5IDY0LjIzMjMgOTAuOTgyOCA2NS4zMDE0TDcxLjAwMDEgNzYuNzQ5OEw0OC4wMDAxIDYzLjU3MjhWMzkuNjk2QzQ4LjAwMDEgMzcuNTQ1MyA0OS4xNTEzIDM1LjU1OTEgNTEuMDE3NCAzNC40ODk5TDY4LjAxNzUgMjQuNzUwM1oiIGZpbGw9InVybCgjcGFpbnQ4X3JhZGlhbF80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik00Ny45OTg3IDM5LjcyM0M0Ny45OTg3IDQxLjg4MjEgNDkuMTU4NyA0My44NzQ3IDUxLjAzNjIgNDQuOTQwN0w3NC45NTUxIDU4LjUyMUM3Ni44MzY1IDU5LjU4OTIgNzcuOTk3MSA2MS41ODc2IDc3Ljk5MjYgNjMuNzUxMUw3Ny45NjM3IDc3LjY1ODNDNzcuOTU5MyA3OS44MDQ2IDc2LjgwODcgODEuNzg1IDc0Ljk0NjQgODIuODUyTDYwLjE0ODkgOTEuMzI5N0M1Ny4yNjIzIDkyLjk4MzUgNTMuNzE1NiA5Mi45ODM4IDUwLjgyODYgOTEuMzMwNkM0OS4wNzg0IDkwLjMyODMgNDcuOTk4NyA4OC40NjU3IDQ3Ljk5ODcgODYuNDQ4OFYzM1YzOS43MjNaIiBmaWxsPSJ1cmwoI3BhaW50OV9saW5lYXJfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNNDcuOTk4NyAzOS43MjNDNDcuOTk4NyA0MS44ODIxIDQ5LjE1ODcgNDMuODc0NyA1MS4wMzYyIDQ0Ljk0MDdMNzQuOTU1MSA1OC41MjFDNzYuODM2NSA1OS41ODkyIDc3Ljk5NzEgNjEuNTg3NiA3Ny45OTI2IDYzLjc1MTFMNzcuOTYzNyA3Ny42NTgzQzc3Ljk1OTMgNzkuODA0NiA3Ni44MDg3IDgxLjc4NSA3NC45NDY0IDgyLjg1Mkw2MC4xNDg5IDkxLjMyOTdDNTcuMjYyMyA5Mi45ODM1IDUzLjcxNTYgOTIuOTgzOCA1MC44Mjg2IDkxLjMzMDZDNDkuMDc4NCA5MC4zMjgzIDQ3Ljk5ODcgODguNDY1NyA0Ny45OTg3IDg2LjQ0ODhWMzNWMzkuNzIzWiIgZmlsbD0idXJsKCNwYWludDEwX2xpbmVhcl80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik00Ny45OTg3IDM5LjcyM0M0Ny45OTg3IDQxLjg4MjEgNDkuMTU4NyA0My44NzQ3IDUxLjAzNjIgNDQuOTQwN0w3NC45NTUxIDU4LjUyMUM3Ni44MzY1IDU5LjU4OTIgNzcuOTk3MSA2MS41ODc2IDc3Ljk5MjYgNjMuNzUxMUw3Ny45NjM3IDc3LjY1ODNDNzcuOTU5MyA3OS44MDQ2IDc2LjgwODcgODEuNzg1IDc0Ljk0NjQgODIuODUyTDYwLjE0ODkgOTEuMzI5N0M1Ny4yNjIzIDkyLjk4MzUgNTMuNzE1NiA5Mi45ODM4IDUwLjgyODYgOTEuMzMwNkM0OS4wNzg0IDkwLjMyODMgNDcuOTk4NyA4OC40NjU3IDQ3Ljk5ODcgODYuNDQ4OFYzM1YzOS43MjNaIiBmaWxsPSJ1cmwoI3BhaW50MTFfbGluZWFyXzQzMDNfMTIzMCkiLz4KPC9nPgo8L2c+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfNDMwM18xMjMwIiB4MT0iMzciIHkxPSI3OCIgeDI9IjMxIiB5Mj0iMS45OTk5OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjM0QzNUIxIi8+CjxzdG9wIG9mZnNldD0iMC42MzUyODUiIHN0b3AtY29sb3I9IiMyMDUyQ0IiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA5NEYwIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQxX2xpbmVhcl80MzAzXzEyMzAiIHgxPSIzMy41IiB5MT0iMjkuNSIgeDI9IjQ4IiB5Mj0iMzMiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzIwNTJDQiIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzNEMzVCMSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50Ml9yYWRpYWxfNDMwM18xMjMwIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDQzIDU5LjUpIHJvdGF0ZSgxNDcuOTk1KSBzY2FsZSg1Ni42MDM5IDMzLjIzMjQpIj4KPHN0b3Agb2Zmc2V0PSIwLjM1NzY3NyIgc3RvcC1jb2xvcj0iIzMxMkE5QSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMDUyQ0IiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50M19saW5lYXJfNDMwM18xMjMwIiB4MT0iNDEuNTAwMSIgeTE9Ijk0IiB4Mj0iMzUuMzQwNCIgeTI9IjUwLjAyMjQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzU3NTBFMiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzNjdBRjIiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDRfbGluZWFyXzQzMDNfMTIzMCIgeDE9IjM4LjUwMDEiIHkxPSI3MyIgeDI9IjQ4LjAwMDEiIHkyPSI3MyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMjc2NEU3IiBzdG9wLW9wYWNpdHk9IjAiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNEE0M0NCIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ1X2xpbmVhcl80MzAzXzEyMzAiIHgxPSI2OS4wMDAxIiB5MT0iMiIgeDI9IjYxLjUwMDEiIHkyPSI0MSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMjlDM0ZGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzQ4OTRGRSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50Nl9yYWRpYWxfNDMwM18xMjMwIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDcyLjUwMDEgMzkpIHJvdGF0ZSgtOTApIHNjYWxlKDI1LjUgNTEuOTEwNCkiPgo8c3RvcCBvZmZzZXQ9IjAuMjkzMDg4IiBzdG9wLWNvbG9yPSIjMjc2NEU3Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBGQUZGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ3X2xpbmVhcl80MzAzXzEyMzAiIHgxPSI3NC4wMDAxIiB5MT0iMjUuNDk5NiIgeDI9IjY2LjAwMDEiIHkyPSI3MS40OTk2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiMzQkQ1RkYiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNDg5NEZFIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQ4X3JhZGlhbF80MzAzXzEyMzAiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTYuMDAwMSA1NC40OTk2KSByb3RhdGUoLTU4LjI5ODYpIHNjYWxlKDE5Ljk4MTIgODIuNjQzNCkiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMzY3QUYyIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzI5QzNGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ5X2xpbmVhcl80MzAzXzEyMzAiIHgxPSI2MC4wMDAxIiB5MT0iNDcuNSIgeDI9IjU4LjM4NjgiIHkyPSI5NC4xMzQ1IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM2Q0UwRkYiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNThBQUZFIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQxMF9saW5lYXJfNDMwM18xMjMwIiB4MT0iNTkuMDAwMSIgeTE9IjYzIiB4Mj0iNTIuMDAwMSIgeTI9Ijk0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM2NkMwRkYiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNBM0EzRkYiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDExX2xpbmVhcl80MzAzXzEyMzAiIHgxPSI1Ni41MDAxIiB5MT0iNzEiIHgyPSI0OC4wMDAxIiB5Mj0iNzEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzY2QzBGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0JBQkFGRiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzQzMDNfMTIzMCI+CjxyZWN0IHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPGNsaXBQYXRoIGlkPSJjbGlwMV80MzAzXzEyMzAiPgo8cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+Cg==" alt="AI Builder" style="width:20px; height:20px;">
+              <div style="font-size:12px; color:#fff; font-weight:600;">AI Builder</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-callout" style="margin-top:16px;">
+        <strong>Key takeaway:</strong> Copilot Studio is one of five tools sharing the same data, connectors, and AI. Let's zoom into two that connect directly to your agents.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11: Power Automate — Workflows -->
+  <div class="slide" data-notes="Power Automate is how agents DO things in the real world. Two directions: Agent calls a flow (tool), or a flow event triggers the agent (autonomous). This is the standard harness integration — no custom code needed.">
+    <div class="slide__content">
+      <h2>⚡ Power Automate + Agents</h2>
+      <p>Workflows are how your agent connects to the real world.</p>
+      <div class="cards" style="margin-top:24px;">
+        <div class="card">
+          <div class="card__icon">🛠️ → ⚡</div>
+          <h4>Agent Calls a Flow (Tool)</h4>
+          <p>Agent needs to DO something — submit an approval, send an email, update a database. It calls a Power Automate flow as an action.</p>
+        </div>
+        <div class="card">
+          <div class="card__icon">⚡ → 🤖</div>
+          <h4>Flow Triggers the Agent</h4>
+          <p>Something happens in the real world — a new email arrives, a form is submitted. A flow event triggers the agent to act autonomously.</p>
+        </div>
+      </div>
+      <div class="example" style="margin-top:24px;">
+        <div class="example__label">Example: Medical Records Request</div>
+        <p><strong>Tool:</strong> User asks agent to email instructions → agent calls "Send Email" flow<br>
+        <strong>Trigger:</strong> Patient emails "Transfer Medical Records" → flow activates agent → agent auto-replies with policy info</p>
+      </div>
+      <div class="slide-callout">
+        <strong>No code required.</strong> Power Automate flows are added as tools in Copilot Studio with a few clicks — same connector library you already know.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 12: Power Apps — The Back Office -->
+  <div class="slide" data-notes="The agent is the front door for end users. Power Apps is the back office for staff. Same data layer (Dataverse/SharePoint), different interfaces. Agent writes data IN, the app lets your team MANAGE it.">
+    <div class="slide__content">
+      <h2>📱 Power Apps — The Back Office</h2>
+      <p>Your agent is the <strong>front door</strong>. Power Apps is the <strong>back office</strong>.</p>
+      <div style="display:grid; grid-template-columns: 1fr auto 1fr; gap:16px; align-items:center; margin:28px 0;">
+        <div class="card" style="text-align:center;">
+          <div class="card__icon">🤖</div>
+          <h4>Agent (Front Door)</h4>
+          <p>Talks to users<br>Answers questions<br>Collects requests<br>Triggers actions</p>
+        </div>
+        <div style="font-size:32px; color:var(--cp-accent); text-align:center;">
+          ↔<br><span style="font-size:12px; color:var(--cp-text-muted);">Same data</span>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="card__icon">📱</div>
+          <h4>Power App (Back Office)</h4>
+          <p>Staff reviews requests<br>Approves/denies<br>Tracks status<br>Manages data</p>
+        </div>
+      </div>
+      <div class="example">
+        <div class="example__label">Real-World Example</div>
+        <p><strong>Patient</strong> asks the agent: "How do I transfer my records?" → Agent collects the request and writes it to Dataverse.<br><br>
+        <strong>Records clerk</strong> opens a Power App → sees all pending transfer requests in a table → approves, denies, or follows up.</p>
+      </div>
+      <div class="slide-callout">
+        <strong>Shared data layer.</strong> Both the agent and the app work against the same Dataverse or SharePoint data. The agent writes it in; the app surfaces it for humans to act on.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 13: Poll -->
+  <div class="slide" data-notes="This gets them thinking about THEIR use case. Let them click one or drop in chat. Note which ones get the most engagement — that tells you what resonates. Healthcare orgs always light up on patient comms and records management.">
+    <div class="slide__content">
+      <h2>What would make the biggest impact?</h2>
+      <p>Click the scenario closest to your world:</p>
+
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:20px;">
+        <div class="poll-option" onclick="this.style.borderColor='var(--cp-accent)';this.style.background='var(--cp-accent-soft)';" style="padding:14px 12px; text-align:left; font-size:14px; cursor:pointer;">
+          <div style="font-size:18px; margin-bottom:4px;">&#128203;</div>
+          <strong style="font-size:13px;">Patient Intake</strong>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:3px;">Collect symptoms, route to right dept automatically</div>
+        </div>
+        <div class="poll-option" onclick="this.style.borderColor='var(--cp-accent)';this.style.background='var(--cp-accent-soft)';" style="padding:14px 12px; text-align:left; font-size:14px; cursor:pointer;">
+          <div style="font-size:18px; margin-bottom:4px;">&#128196;</div>
+          <strong style="font-size:13px;">Medical Records</strong>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:3px;">Process transfer requests and send confirmations</div>
+        </div>
+        <div class="poll-option" onclick="this.style.borderColor='var(--cp-accent)';this.style.background='var(--cp-accent-soft)';" style="padding:14px 12px; text-align:left; font-size:14px; cursor:pointer;">
+          <div style="font-size:18px; margin-bottom:4px;">&#128176;</div>
+          <strong style="font-size:13px;">Revenue Cycle</strong>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:3px;">Automate claims status checks and denials follow-up</div>
+        </div>
+        <div class="poll-option" onclick="this.style.borderColor='var(--cp-accent)';this.style.background='var(--cp-accent-soft)';" style="padding:14px 12px; text-align:left; font-size:14px; cursor:pointer;">
+          <div style="font-size:18px; margin-bottom:4px;">&#128100;</div>
+          <strong style="font-size:13px;">HR &amp; Onboarding</strong>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:3px;">Answer benefits questions, guide new hire setup</div>
+        </div>
+        <div class="poll-option" onclick="this.style.borderColor='var(--cp-accent)';this.style.background='var(--cp-accent-soft)';" style="padding:14px 12px; text-align:left; font-size:14px; cursor:pointer;">
+          <div style="font-size:18px; margin-bottom:4px;">&#127973;</div>
+          <strong style="font-size:13px;">Clinical Protocols</strong>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:3px;">Nursing staff asks about procedures and policies</div>
+        </div>
+        <div class="poll-option" onclick="this.style.borderColor='var(--cp-accent)';this.style.background='var(--cp-accent-soft)';" style="padding:14px 12px; text-align:left; font-size:14px; cursor:pointer;">
+          <div style="font-size:18px; margin-bottom:4px;">&#128197;</div>
+          <strong style="font-size:13px;">Scheduling</strong>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:3px;">Patient self-service booking, rescheduling, reminders</div>
+        </div>
+        <div class="poll-option" onclick="this.style.borderColor='var(--cp-accent)';this.style.background='var(--cp-accent-soft)';" style="padding:14px 12px; text-align:left; font-size:14px; cursor:pointer;">
+          <div style="font-size:18px; margin-bottom:4px;">&#128187;</div>
+          <strong style="font-size:13px;">IT Helpdesk</strong>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:3px;">Troubleshoot EHR access, password resets, device issues</div>
+        </div>
+        <div class="poll-option" onclick="this.style.borderColor='var(--cp-accent)';this.style.background='var(--cp-accent-soft)';" style="padding:14px 12px; text-align:left; font-size:14px; cursor:pointer;">
+          <div style="font-size:18px; margin-bottom:4px;">&#128218;</div>
+          <strong style="font-size:13px;">Compliance &amp; Training</strong>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:3px;">Answer policy questions, track certifications due</div>
+        </div>
+        <div class="poll-option" onclick="this.style.borderColor='var(--cp-accent)';this.style.background='var(--cp-accent-soft)';" style="padding:14px 12px; text-align:left; font-size:14px; cursor:pointer;">
+          <div style="font-size:18px; margin-bottom:4px;">&#128293;</div>
+          <strong style="font-size:13px;">Something Else</strong>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:3px;">Drop your idea in the chat!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 14: Demo Transition -->
+  <div class="slide slide--transition" data-notes="Switch to Copilot Studio in your browser. Show: creating an agent, the Overview page (Details, Instructions, Knowledge, Tools sections), Settings for orchestration. Keep it high-level — they'll do the hands-on next.">
+    <div class="slide__content">
+      <div class="transition-icon">🖥️</div>
+      <h2>Let Me Show You</h2>
+      <p style="margin-top:12px;">Time to see these building blocks live in Copilot Studio.</p>
+      <div style="margin-top:32px; padding:20px; border:2px dashed var(--cp-border); border-radius:12px; text-align:center;">
+        <p style="font-size:16px; color:var(--cp-text-muted); margin:0;">🔴 Live Demo — Switch to <strong>copilotstudio.microsoft.com</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 15: Lab Transition -->
+  <div class="slide slide--transition" data-notes="After the demo, direct them to the lab guide. They should have the link in chat or pre-shared. SMEs are available in breakout rooms for help.">
+    <div class="slide__content">
+      <div class="transition-icon">&#128300;</div>
+      <h2>Your Turn &#8212; Hands-On Lab</h2>
+      <p style="margin-top:10px;">Now you'll build an agent yourself.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:24px;">
+        <div style="padding:20px 16px; background:var(--cp-surface); border:1px solid var(--cp-border); border-radius:8px; box-shadow:var(--cp-card-shadow); text-align:center;">
+          <div style="font-size:28px; margin-bottom:8px;">&#128218;</div>
+          <div style="font-size:14px; font-weight:600; color:var(--cp-text);">Exercise 1</div>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:4px;">Create an agent with a knowledge source</div>
+          <div style="margin-top:8px; font-size:11px; color:var(--cp-text-soft);">~15 min</div>
+        </div>
+        <div style="padding:20px 16px; background:var(--cp-surface); border:1px solid var(--cp-border); border-radius:8px; box-shadow:var(--cp-card-shadow); text-align:center;">
+          <div style="font-size:28px; margin-bottom:8px;">&#9889;</div>
+          <div style="font-size:14px; font-weight:600; color:var(--cp-text);">Exercise 2</div>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:4px;">Add an email tool (action)</div>
+          <div style="margin-top:8px; font-size:11px; color:var(--cp-text-soft);">~15 min</div>
+        </div>
+        <div style="padding:20px 16px; background:var(--cp-surface); border:1px solid var(--cp-accent); border-radius:8px; box-shadow:var(--cp-card-shadow); text-align:center;">
+          <div style="font-size:28px; margin-bottom:8px;">&#127775;</div>
+          <div style="font-size:14px; font-weight:600; color:var(--cp-accent);">Bonus</div>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:4px;">Make it autonomous with an email trigger</div>
+          <div style="margin-top:8px; font-size:11px; color:var(--cp-text-soft);">~20 min</div>
+        </div>
+      </div>
+
+      <p style="margin-top:20px; font-size:14px; color:var(--cp-text-muted); text-align:center;">SMEs are standing by in breakout rooms if you get stuck. &#128588;</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 16: Resources -->
+  <div class="slide" data-notes="Share these links in chat. Agent Academy is a great self-paced follow-up for anyone who wants to go deeper.">
+    <div class="slide__content">
+      <h2>Resources</h2>
+      <p>Continue learning after today:</p>
+
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:24px;">
+        <a href="https://microsoft.github.io/agent-academy" target="_blank" style="text-decoration:none; display:block; padding:20px 16px; background:var(--cp-surface); border:1px solid var(--cp-border); border-radius:8px; box-shadow:var(--cp-card-shadow); text-align:center;">
+          <div style="font-size:28px; margin-bottom:8px;">&#127891;</div>
+          <div style="font-size:14px; font-weight:600; color:var(--cp-accent); text-decoration:underline;">Agent Academy</div>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:6px;">Full self-paced course on building agents</div>
+        </a>
+        <a href="https://learn.microsoft.com/microsoft-copilot-studio" target="_blank" style="text-decoration:none; display:block; padding:20px 16px; background:var(--cp-surface); border:1px solid var(--cp-border); border-radius:8px; box-shadow:var(--cp-card-shadow); text-align:center;">
+          <div style="font-size:28px; margin-bottom:8px;">&#128214;</div>
+          <div style="font-size:14px; font-weight:600; color:var(--cp-accent); text-decoration:underline;">Copilot Studio Docs</div>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:6px;">Official product documentation</div>
+        </a>
+        <a href="https://learn.microsoft.com/microsoft-copilot-studio/authoring-first-bot" target="_blank" style="text-decoration:none; display:block; padding:20px 16px; background:var(--cp-surface); border:1px solid var(--cp-border); border-radius:8px; box-shadow:var(--cp-card-shadow); text-align:center;">
+          <div style="font-size:28px; margin-bottom:8px;">&#9889;</div>
+          <div style="font-size:14px; font-weight:600; color:var(--cp-accent); text-decoration:underline;">Create Your First Agent</div>
+          <div style="font-size:12px; color:var(--cp-text-muted); margin-top:6px;">Step-by-step tutorial</div>
+        </a>
+      </div>
+
+      <div style="margin-top:36px; text-align:center; padding:20px; background:var(--cp-surface); border:1px solid var(--cp-border); border-radius:10px; box-shadow:var(--cp-card-shadow);">
+        <p style="font-size:22px; font-weight:600; color:var(--cp-text); margin-bottom:4px;">Thank you!</p>
+        <p style="font-size:15px; color:var(--cp-text-muted); margin:0;">Let's build some agents.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Progress Bar -->
+<div class="progress">
+  <div class="progress__fill" id="progressFill" style="width:7.7%"></div>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <span class="controls__hint">← → or click to navigate</span>
+  <span class="controls__counter" id="slideCounter">1 / 16</span>
+</div>
+
+<!-- Presenter Notes -->
+<div class="notes" id="presenterNotes">
+  <div class="notes__label">Presenter Notes</div>
+  <span id="notesText"></span>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const totalSlides = slides.length;
+let currentSlide = 0;
+
+function showSlide(n) {
+  if (n < 0 || n >= totalSlides) return;
+  slides[currentSlide].classList.remove('active');
+  currentSlide = n;
+  slides[currentSlide].classList.add('active');
+  // Update progress
+  const pct = ((currentSlide + 1) / totalSlides) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+  // Update notes
+  const notes = slides[currentSlide].getAttribute('data-notes') || '';
+  document.getElementById('notesText').textContent = notes;
+}
+
+function nextSlide() { showSlide(currentSlide + 1); }
+function prevSlide() { showSlide(currentSlide - 1); }
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prevSlide(); }
+  if (e.key === 'n' || e.key === 'N') { document.getElementById('presenterNotes').classList.toggle('visible'); }
+  if (e.key === 'Home') { e.preventDefault(); showSlide(0); }
+  if (e.key === 'End') { e.preventDefault(); showSlide(totalSlides - 1); }
+});
+
+// Click navigation (left half = prev, right half = next)
+document.querySelector('.deck').addEventListener('click', (e) => {
+  if (e.target.closest('.controls') || e.target.closest('.notes') || e.target.closest('.poll-option')) return;
+  const x = e.clientX;
+  const w = window.innerWidth;
+  if (x < w * 0.3) prevSlide();
+  else if (x > w * 0.7) nextSlide();
+});
+
+// Touch support
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => {
+  const diff = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(diff) > 50) { diff > 0 ? prevSlide() : nextSlide(); }
+});
+
+// Initialize
+showSlide(0);
+</script>
+
+</body>
+</html>
